@@ -15,7 +15,7 @@
 
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { useReducedMotion } from '@/lib/hooks/useReducedMotion'
 
@@ -34,10 +34,15 @@ interface SectionHeaderProps {
 function Words({ text }: { text: string }) {
   return (
     <>
-      {text.split(' ').map((w, i) => (
-        <span key={i} className="sh-word" style={{ '--i': i } as React.CSSProperties}>
-          {w}{' '}
-        </span>
+      {/* The space sits OUTSIDE each word: a trailing space inside an
+          inline-block collapses, which glued the words together. */}
+      {text.split(' ').map((w, i, all) => (
+        <Fragment key={i}>
+          <span className="sh-word" style={{ '--i': i } as React.CSSProperties}>
+            {w}
+          </span>
+          {i < all.length - 1 ? ' ' : null}
+        </Fragment>
       ))}
     </>
   )

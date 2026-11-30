@@ -186,3 +186,24 @@ password reset; old one revoked). Sign-in reaches GitHub's consent screen.
   on the same element; SVG pathLength on a non-uniformly scaled stroke draws as
   dashes; in PowerShell `R` is an alias (Invoke-History) and `@(@(a,b))`
   flattens — use `,@(a,b)`.
+
+## 2026-11-30 (night) — out-of-the-box layer: Ask, Dojo, Lantern, Seals
+
+Chapters are now eight: 01 Prologue · 02 Works · 03 Skills · 04 The Path ·
+05 Code · 06 Ask · 07 Dojo · 08 Connect (CHAPTERS in ChapterRail drives the
+rail, palette and passport). Header nav: Projects, Skills, Career, Ask, Dojo,
+Contact.
+
+- **06 Ask My Résumé** (features/ask, lib/retrieval.ts): BM25 retrieval over 25
+  chunks built from the CMS content, query expansion, kind weighting (projects
+  and roles beat the bare skills list), extractive answers, sources + scores +
+  timing shown. Sub-millisecond, fully client-side. Refuses off-topic questions.
+- **07 Dojo / Bug Slayer** (features/dojo): canvas katana game, 45 s, 5 lives,
+  combos, PROD DB scroll = instant loss, best score in localStorage. Chunk is
+  lazy-loaded near the section; loop runs only while playing.
+- **Lantern mode** (walkthrough/LanternMode.tsx): fixed radial-gradient veil
+  following the pointer; toggle with the lamp button, "L" or the palette.
+- **Seal passport** (walkthrough/SealPassport.tsx): stamps a toast per chapter
+  first reached (sessionStorage); all 8 → petal burst + resume CTA.
+- Fixed: section descriptions lost their spaces (trailing space inside an
+  inline-block collapses) — the space now sits between word spans.

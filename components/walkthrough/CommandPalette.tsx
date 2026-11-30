@@ -14,7 +14,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Command, Copy, Download, FolderOpen, Github, Linkedin, Search } from 'lucide-react'
+import {
+  ArrowRight,
+  Command,
+  Copy,
+  Download,
+  FolderOpen,
+  Github,
+  Lamp,
+  Linkedin,
+  MessageSquare,
+  Search,
+  Swords,
+} from 'lucide-react'
+import { toggleLantern } from './LanternMode'
 import type { Project } from '@/lib/types'
 import { SITE_CONFIG } from '@/lib/constants'
 import { scrollToId } from '@/lib/scroll'
@@ -67,6 +80,30 @@ export function CommandPalette({ projects }: { projects: Project[] }) {
           window.setTimeout(() => window.dispatchEvent(new CustomEvent('open-project', { detail: p.id })), 700)
         },
       })),
+      {
+        id: 'lantern',
+        group: 'Actions',
+        label: 'Toggle lantern mode',
+        hint: 'L',
+        icon: <Lamp className="h-4 w-4" />,
+        run: () => toggleLantern(),
+      },
+      {
+        id: 'ask',
+        group: 'Actions',
+        label: 'Ask my résumé a question',
+        hint: '06',
+        icon: <MessageSquare className="h-4 w-4" />,
+        run: () => scrollToId('ask'),
+      },
+      {
+        id: 'dojo',
+        group: 'Actions',
+        label: 'Play Bug Slayer',
+        hint: '07',
+        icon: <Swords className="h-4 w-4" />,
+        run: () => scrollToId('dojo'),
+      },
       {
         id: 'resume',
         group: 'Actions',

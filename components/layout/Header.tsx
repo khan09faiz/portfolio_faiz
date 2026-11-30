@@ -127,7 +127,7 @@ export function Header() {
             <div className="hidden md:flex items-center space-x-1">
               {NAV_ITEMS.map((item) => {
                 const sectionId = item.href.replace(/^\/?#?/, '')
-                const isActive = activeSection === sectionId || (item.href === '/' && !activeSection)
+                const isActive = activeSection === sectionId
 
                 return (
                   <Link
@@ -229,7 +229,7 @@ export function Header() {
                 <nav className="space-y-2">
                   {NAV_ITEMS.map((item, index) => {
                     const sectionId = item.href.replace(/^\/?#?/, '')
-                    const isActive = activeSection === sectionId || (item.href === '/' && !activeSection)
+                    const isActive = activeSection === sectionId
 
                     return (
                       <motion.div

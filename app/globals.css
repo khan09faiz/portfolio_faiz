@@ -900,3 +900,69 @@ html[data-intro='seen'] .hero-letter {
     animation: none;
   }
 }
+
+/* --- Lantern mode -------------------------------------------------------- */
+.lantern-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  background: radial-gradient(
+    circle 190px at var(--lx, 50%) var(--ly, 50%),
+    rgba(255, 190, 80, 0.2) 0%,
+    rgba(255, 160, 50, 0.1) 45%,
+    rgba(12, 10, 9, 0.82) 78%,
+    rgba(8, 7, 6, 0.94) 100%
+  );
+}
+.lantern-veil.is-on {
+  opacity: 1;
+}
+/* A warm flicker, like a flame — very slight. */
+@keyframes lanternFlicker {
+  0%, 100% { filter: brightness(1); }
+  45% { filter: brightness(1.04); }
+  55% { filter: brightness(0.97); }
+}
+.lantern-veil.is-on {
+  animation: lanternFlicker 2.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lantern-veil.is-on { animation: none; }
+}
+
+/* --- Seal passport petal burst ------------------------------------------ */
+.petal-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 9px;
+  border-radius: 70% 0 70% 0;
+  background: rgb(var(--sakura));
+  opacity: 0;
+  animation: petalBurst 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.petal-burst:nth-child(3n) {
+  background: rgb(var(--vermillion) / 0.85);
+}
+@keyframes petalBurst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(0) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(var(--d)) rotate(var(--r)) translateY(60px);
+  }
+}
+
+/* Horizontal chip rows: scrollable, but without a chunky scrollbar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

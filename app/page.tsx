@@ -26,6 +26,10 @@ import { SmoothScroll } from '@/components/walkthrough/SmoothScroll'
 import { CommandPalette } from '@/components/walkthrough/CommandPalette'
 import { VelocityMarquee } from '@/components/walkthrough/VelocityMarquee'
 import { InkDivider } from '@/components/walkthrough/InkDivider'
+import { LanternMode } from '@/components/walkthrough/LanternMode'
+import { SealPassport } from '@/components/walkthrough/SealPassport'
+import { AskResume } from '@/components/features/ask/AskResume'
+import { DojoSection } from '@/components/features/dojo/DojoSection'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SITE_CONFIG } from '@/lib/constants'
 import { getHomeContent } from '@/lib/content'
@@ -54,6 +58,8 @@ export default async function Home() {
       <ScrollIndicator />
       <ChapterRail />
       <CommandPalette projects={projects} />
+      <LanternMode />
+      <SealPassport />
 
       <main className="relative min-h-screen overflow-x-clip pt-16">
         <Hero />
@@ -87,6 +93,18 @@ export default async function Home() {
         </Section>
 
         <InkDivider label="06" flip />
+
+        <Section>
+          <AskResume projects={projects} timeline={timeline} skills={skills} />
+        </Section>
+
+        <InkDivider label="07" />
+
+        <Section>
+          <DojoSection />
+        </Section>
+
+        <InkDivider label="08" flip />
 
         <Section
           ornament={<SectionOrnament motif="crane" position="top-right" size="w-48 lg:w-64" opacity={9} sway />}
