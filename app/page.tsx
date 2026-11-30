@@ -1,15 +1,13 @@
 /**
- * Home page — a SERVER component.
+ * Home page — a SERVER component, laid out as a walkthrough.
  *
- * This was `'use client'`, which meant the whole tree below it was client-side
- * and every section reached into lib/content itself at module scope. Content is
- * now fetched here, on the server, and passed down as props.
+ * The visitor walks six chapters — 序 Prologue, 作 Works, 技 Skills, 道 Path,
+ * 碼 Code, 縁 Connect — opened by the IntroGate and tracked by the
+ * ChapterRail. Content is fetched here on the server and passed down as props;
+ * sections stay presentational with respect to content.
  *
- * Why that matters beyond tidiness: when the JSON backing store is replaced by
- * a database or CMS, the query runs on the server with its credentials, and the
- * client only ever receives the resulting data. Sections stay client components
- * because they all need interactivity — filters, modals, observers — but they
- * are now presentational with respect to content.
+ * Ornaments were trimmed from one-per-section to two: with the 3D constellation
+ * and the chapter kanji, every extra motif was competing for attention.
  */
 
 import { Hero } from '@/components/features/hero/Hero'
@@ -21,15 +19,14 @@ import { ContactSection } from '@/components/features/contact'
 import { ScrollIndicator } from '@/components/ui/ScrollIndicator'
 import { InkReveal } from '@/components/ui/InkReveal'
 import { SectionOrnament } from '@/components/ui/sumie/SectionOrnament'
+import { IntroGate } from '@/components/walkthrough/IntroGate'
+import { ChapterRail } from '@/components/walkthrough/ChapterRail'
+import { SiteFooter } from '@/components/layout/SiteFooter'
+import { SITE_CONFIG } from '@/lib/constants'
 import { getHomeContent } from '@/lib/content'
 import type { ReactNode } from 'react'
 
-/**
- * Each section gets its own sumi-e motif in the margin so the theme carries the
- * whole way down the page. `relative` + `overflow-hidden` keeps an ornament
- * clipped to its own section rather than bleeding into the neighbouring one.
- */
-function Section({ children, ornament }: { children: ReactNode; ornament: ReactNode }) {
+function Section({ children, ornament }: { children: ReactNode; ornament?: ReactNode }) {
   return (
     <InkReveal>
       <div className="relative overflow-hidden">
@@ -45,46 +42,41 @@ export default async function Home() {
 
   return (
     <>
+      <IntroGate name={SITE_CONFIG.name} />
       <ScrollIndicator />
-      <main className="min-h-screen pt-16 relative overflow-hidden">
+      <ChapterRail />
+
+      <main className="relative min-h-screen overflow-hidden pt-16">
         <Hero />
 
-        <Section
-          ornament={
-            <SectionOrnament motif="bamboo" position="top-left" size="w-24 lg:w-32" opacity={10} sway />
-          }
-        >
+        <Section>
           <ProjectsSection projects={projects} />
         </Section>
 
-        <Section
-          ornament={
-            <SectionOrnament motif="enso" position="top-right" size="w-72 lg:w-96" opacity={7} draw />
-          }
-        >
-          <SkillsSection skills={skills} />
+        <Section>
+          <SkillsSection skills={skills} projects={projects} timeline={timeline} />
         </Section>
 
         <Section
           ornament={
-            <SectionOrnament motif="sakura" position="top-right" size="w-72 lg:w-[26rem]" opacity={12} sway />
+            <SectionOrnament motif="sakura" position="top-right" size="w-64 lg:w-80" opacity={10} sway />
           }
         >
           <TimelineSection timeline={timeline} />
         </Section>
 
-        <Section
-          ornament={<SectionOrnament motif="torii" position="bottom-left" size="w-56 lg:w-72" opacity={8} />}
-        >
+        <Section>
           <GitHubSection />
         </Section>
 
         <Section
-          ornament={<SectionOrnament motif="crane" position="top-right" size="w-56 lg:w-72" opacity={10} sway />}
+          ornament={<SectionOrnament motif="crane" position="top-right" size="w-48 lg:w-64" opacity={9} sway />}
         >
           <ContactSection />
         </Section>
       </main>
+
+      <SiteFooter />
     </>
   )
 }

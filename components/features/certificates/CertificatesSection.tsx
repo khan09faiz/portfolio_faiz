@@ -71,7 +71,7 @@ export function CertificatesSection({ certificates }: CertificatesSectionProps) 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
-          viewport={{ once: false, margin: "-100px" }}
+          viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="mb-12"
         >
@@ -121,7 +121,7 @@ export function CertificatesSection({ certificates }: CertificatesSectionProps) 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              viewport={{ once: false, margin: "-50px" }}
+              viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.4, ease: "easeOut" }}
             >
               <Card className="p-6 h-full flex flex-col hover:border-crimson/30 transition-all group">

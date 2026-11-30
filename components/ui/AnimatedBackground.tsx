@@ -120,7 +120,10 @@ export function AnimatedBackground() {
         // same value did on the old dark ground.
         const tinted = i % 2 === 0
         const tint = tinted ? vermillion : sumi
-        const size = Math.round(Math.max(width, height) * (tinted ? 0.7 : 0.55))
+        // Never 0: a hidden tab or a not-yet-laid-out frame reports a 0×0
+        // window, and drawImage() THROWS on a 0-sized canvas — which used to
+        // take down the whole page with "Application error".
+        const size = Math.max(1, Math.round(Math.max(width, height) * (tinted ? 0.7 : 0.55)))
         return {
           sprite: makeFogSprite(size, tint, tinted ? 0.06 : 0.045),
           x: Math.random() * width,
@@ -155,6 +158,7 @@ export function AnimatedBackground() {
     }
 
     function paint(time: number) {
+      if (width === 0 || height === 0) return
       ctx!.clearRect(0, 0, width, height)
 
       for (const bank of fog) {

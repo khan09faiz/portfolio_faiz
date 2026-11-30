@@ -11,6 +11,7 @@ import { motion } from 'framer-motion'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { SITE_CONFIG } from '@/lib/constants'
+import { SectionHeader } from '@/components/ui/SectionHeader'
 
 // Shapes live in lib/types.ts so this component and app/api/github/route.ts
 // cannot drift apart — they previously each declared their own copy.
@@ -129,34 +130,24 @@ export function GitHubSection() {
     <section id="github" className="section-padding bg-gradient-to-b from-background to-background/50">
       <div className="container">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          viewport={{ once: false, margin: "-100px" }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
-          className="text-center mb-12 sm:mb-16"
-        >
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary mb-4 sm:mb-6">
-            <span className="text-sm font-mono">~/github</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6">
-            Open Source Journey
-          </h2>
-          <p className="text-base sm:text-lg text-muted-foreground max-w-3xl mx-auto px-4">
-            Real-time statistics from my <span className="text-primary font-semibold">GitHub profile</span> showcasing{' '}
-            <span className="text-primary font-semibold">{stats.totalRepos} repositories</span>,{' '}
-            <span className="text-primary font-semibold">{stats.totalStars} stars earned</span>, and contributions across{' '}
-            <span className="text-primary font-semibold">{stats.languageCount}+ programming languages</span>. Each project demonstrates consistent development practices and code quality standards.
-          </p>
-        </motion.div>
+        <SectionHeader
+          chapter="碼 · Chapter V"
+          terminalPath="~/github"
+          title="Code in the Open"
+          description={
+            <>
+              Live from GitHub: <span className="font-semibold text-primary">{stats.totalRepos} repositories</span>{' '}
+              across <span className="font-semibold text-primary">{stats.languageCount} languages</span>.
+            </>
+          }
+        />
 
         {/* Stats Grid */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
-          viewport={{ once: false, margin: "-80px" }}
+          viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-8 sm:mb-12"
         >
@@ -268,7 +259,7 @@ export function GitHubSection() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
-          viewport={{ once: false, margin: "-80px" }}
+          viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="mb-8 sm:mb-12"
         >
@@ -298,7 +289,7 @@ export function GitHubSection() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
-          viewport={{ once: false, margin: "-80px" }}
+          viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="mb-12 sm:mb-16"
         >
@@ -345,7 +336,7 @@ export function GitHubSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 whileHover={{ y: -5, scale: 1.02 }}
                 exit={{ opacity: 0, y: -20 }}
-                viewport={{ once: false, margin: "-50px" }}
+                viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.4, ease: "easeOut" }}
               >
                 <Card className="p-5 h-full flex flex-col hover:border-sumi/30 hover:shadow-glow-md transition-all group">
@@ -471,7 +462,7 @@ export function GitHubSection() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            viewport={{ once: false, margin: "-80px" }}
+            viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.5, ease: "easeOut" }}
           >
             <div className="flex items-center gap-3 mb-6">
@@ -516,7 +507,7 @@ export function GitHubSection() {
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
-                  viewport={{ once: false, margin: "-50px" }}
+                  viewport={{ once: true, margin: "-50px" }}
                   transition={{ duration: 0.4, ease: "easeOut" }}
                 >
                   <Card className="p-5 h-full flex flex-col hover:border-sumi/30 transition-all group">

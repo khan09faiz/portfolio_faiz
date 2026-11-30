@@ -121,3 +121,46 @@ Product:
 - NOT verified: the signed-in upload form itself — production has no
   AUTH_GITHUB_* yet, so nobody (including the owner) can sign in. That is the
   gate failing closed, as intended, until OAuth is configured.
+
+## 2026-11-30 — portfolio refresh + walkthrough (branch feature/portfolio-refresh)
+
+Production now has AUTH_GITHUB_ID/SECRET, AUTH_SECRET and DATABASE_URL (Neon
+password reset; old one revoked). Sign-in reaches GitHub's consent screen.
+
+- **Fading bug fixed.** Every Framer `whileInView` used `once: false`, so cards
+  faded out whenever they left the viewport (the "washed-out Career" bug).
+  All are `once: true` now.
+- **Crash fixed.** AnimatedBackground called drawImage on a 0×0 sprite when the
+  window reported 0 size (hidden tab), taking the page down with "Application
+  error". Size is clamped to ≥1 and paint skips a 0-sized frame.
+- **Content rewritten from the 30 Nov resume + LinkedIn** (src/data/*.json):
+  Accenture S&C internship, published patent 202611004448 A, 7 projects
+  (added NimbusPay LoRA, Hybrid RAG, MetalScout, Clara), CGPA 8.0, LinkedIn's
+  certification list. Removed claims the resume no longer makes (Raspberry Pi,
+  15 users tested, 127 ideas/sec, 15.6% returns, NPTEL top 5%, "Stanford").
+  public/resume.pdf replaced with the latest resume.
+- **Walkthrough:** IntroGate (CSS-only shoji/enso opening, once per session,
+  skippable, reduced-motion off), six kanji chapters with a ChapterRail, chapter
+  kanji behind each title, SiteFooter.
+- **3D:** SkillsGlobe replaced by SkillsConstellation — category hubs, skills as
+  stars, threads ONLY between skills co-used in a real project/role
+  (lib/skills-graph.ts), signals along threads, hover/pin/fly-to-cluster, paused
+  off-screen, full text list beside it. Hero diorama and project cards use
+  useTilt (pointer 3D tilt, off for touch + reduced motion).
+- **Hidden admin door:** type `dojo` anywhere, or triple-click the footer 印.
+  Convenience only — auth is still the gate.
+
+### Must do when merging
+- `npm run db:seed` — production reads Neon, which still holds the OLD content.
+  The seed upserts but never deletes: remove obsolete skill categories
+  (frontend-development, backend-development, database-storage, cloud-devops,
+  data-science-analytics, ai-ml-development) and timeline rows
+  (cert-aiml-nptel, cert-computer-vision, cert-dsa-nptel, cert-rdbms-oracle).
+
+### Known
+- Local GITHUB_TOKEN in .env.local is revoked (401) — GitHub section shows the
+  fallback locally. Production's token is fine.
+- Gotchas found: a nameless `animation` shorthand + separate `animation-name`
+  is minified to `animation: none`; SVG presentation attributes don't resolve
+  CSS variables; exporting a constant from a 'use client' module hands server
+  components a client reference, not the value.

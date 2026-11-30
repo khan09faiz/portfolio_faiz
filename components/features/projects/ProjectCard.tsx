@@ -10,6 +10,7 @@ import { Github, ExternalLink, Star } from 'lucide-react'
 import { Project } from '@/lib/types'
 import { Card } from '@/components/ui/Card'
 import TechIcon from '@/components/ui/TechIcon'
+import { useTilt } from '@/lib/hooks/useTilt'
 
 interface ProjectCardProps {
   project: Project
@@ -18,24 +19,34 @@ interface ProjectCardProps {
 }
 
 export function ProjectCard({ project, onClick, index = 0 }: ProjectCardProps) {
+  // 3D tilt on an INNER wrapper — the modal is rendered elsewhere, but keeping
+  // transforms off the motion root avoids fighting Framer's own transform.
+  const tilt = useTilt<HTMLDivElement>({ max: 7, lift: 10 })
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 30, scale: 0.95 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -30, scale: 0.95 }}
-      viewport={{ once: false, margin: "-50px" }}
+      viewport={{ once: true, margin: "-50px" }}
       transition={{ 
         duration: 0.5,
         ease: [0.4, 0, 0.2, 1],
         delay: index * 0.1 
       }}
-      whileHover={{ y: -8, transition: { duration: 0.2 } }}
       onClick={onClick}
-      className="cursor-pointer h-full"
+      className="cursor-pointer h-full [perspective:1000px]"
     >
-      <Card hover variant="elevated" className="h-full flex flex-col group relative overflow-hidden group relative overflow-hidden">
-        {/* Hover Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+      <div ref={tilt} className="h-full rounded-xl">
+      <Card hover variant="elevated" className="h-full flex flex-col group relative overflow-hidden">
+        {/* Glare that follows the pointer (driven by useTilt's CSS vars) */}
+        <div
+          className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle at var(--tilt-x,50%) var(--tilt-y,50%), rgb(var(--vermillion) / 0.08), transparent 60%)',
+          }}
+        />
         
         <div className="relative z-10">
         {/* Header */}
@@ -128,6 +139,7 @@ export function ProjectCard({ project, onClick, index = 0 }: ProjectCardProps) {
         </div>
         </div>
       </Card>
+      </div>
     </motion.div>
   )
 }

@@ -1,27 +1,33 @@
 [
   {
+    "id": "accenture-intern",
+    "type": "work",
+    "title": "Management Consultant, Delivery Associate Intern",
+    "organization": "Accenture Strategy & Consulting",
+    "location": "Delhi, India",
+    "startDate": "2026-05",
+    "endDate": "2026-07",
+    "description": [
+      "Designed an 11-stage detection funnel in Python and SQL over PostgreSQL and Redshift transaction and alarm data, flagging ~2% of outlets for investigation and filtering out system-error false positives",
+      "The client adopted the funnel as a standing KPI on its operational dashboard, with flagged cases routed to the loss-prevention team",
+      "Rebuilt daily uptime reporting across 100% of active outlets into a 7-day rolling register with 5 status categories; removed 2 duplicate table scans and 9 wait states, cutting up to 7.5 minutes per refresh"
+    ],
+    "technologies": ["Python", "SQL", "PostgreSQL", "Amazon Redshift", "ETL"]
+  },
+  {
     "id": "ongc-intern",
     "type": "work",
-    "title": "SAP ABAP/AI Intern",
+    "title": "SAP ABAP / AI Intern",
     "organization": "Oil and Natural Gas Corporation (ONGC)",
     "location": "Delhi, India",
     "startDate": "2025-06",
     "endDate": "2025-08",
     "description": [
-      "Developed SAP HANA dashboard for integrated reporting and data visualization",
-      "Processed 8M+ data points using Python, PyTorch, and FAISS for intelligent analytics",
-      "Reduced reporting time by 40% through optimized data pipelines and automation",
-      "Implemented PowerBI visualizations for real-time business intelligence",
-      "Collaborated with cross-functional teams on enterprise data management"
+      "Built a Python ML pipeline (PyTorch, Transformers, FAISS) that preprocessed and vectorized 8M+ operational records for semantic similarity search and Power BI analysis",
+      "Built a centralized SAP ABAP / HANA dashboard for oil-well lifecycle management, cutting manual reporting time by 40% across 10+ teams",
+      "Presented the work to senior management as part of ONGC's AI modernization initiative"
     ],
-    "technologies": [
-      "SAP ABAP",
-      "SAP HANA",
-      "Python",
-      "PyTorch",
-      "FAISS",
-      "PowerBI"
-    ]
+    "technologies": ["SAP ABAP", "SAP HANA", "Python", "PyTorch", "Transformers", "FAISS", "Power BI"]
   },
   {
     "id": "tenet-intern",
@@ -32,191 +38,40 @@
     "startDate": "2024-05",
     "endDate": "2024-07",
     "description": [
-      "Built TensorFlow-based chatbot increasing user satisfaction by 20% and query speed by 35%",
-      "Optimized React website performance, reducing page load time by 60% and bounce rate by 40%",
-      "Implemented responsive UI components with modern design patterns",
-      "Received Pre-Placement Offer (PPO) for outstanding performance",
-      "Collaborated on full-stack development using React and backend APIs"
+      "Built an intent-classification support chatbot (Keras, NLTK) that raised user satisfaction by 20% and cut query resolution time by 35%",
+      "Rebuilt the company website as a component-based React front end on Azure: page load time down 60%, bounce rate down 40%",
+      "Received a Pre-Placement Offer"
     ],
-    "technologies": [
-      "TensorFlow",
-      "React",
-      "JavaScript",
-      "Python",
-      "FastAPI",
-      "Git"
-    ]
+    "technologies": ["Python", "Keras", "NLP", "React", "Azure"]
   },
   {
     "id": "education-manipal",
     "type": "education",
-    "title": "Bachelor of Technology in Computer Science (AI & ML)",
+    "title": "B.Tech, Computer Science Engineering (AI & ML)",
     "organization": "Manipal University Jaipur",
     "location": "Jaipur, India",
     "startDate": "2022-09",
     "endDate": "2026-07",
     "description": [
-      "Specialization in Artificial Intelligence and Machine Learning",
-      "Relevant Coursework: Machine Learning, Deep Learning, Computer Vision, NLP, Reinforcement Learning, Data Structures, Algorithms",
-      "Worked on advanced projects: GIG (Federated Learning + Blockchain), Stock Market Framework (Time Series + RL), Blind Cap (Computer Vision)",
-      "Active participation in technical clubs and AI/ML competitions",
-      "Strong foundation in mathematics, statistics, and programming"
+      "CGPA 8.0 / 10 · ONGC Merit Scholar for five consecutive years",
+      "Coursework: Machine Learning, Deep Learning, Computer Vision, NLP, Reinforcement Learning, Data Structures & Algorithms",
+      "Director, HackX Hackathon: engaged 300+ students and supported 40+ projects end to end",
+      "Runner-Up, ACM Hackathon (200+ teams) · Football Team Captain, selected from 50+ members, led the team across 15+ tournaments"
     ],
-    "technologies": [
-      "Python",
-      "TensorFlow",
-      "PyTorch",
-      "React",
-      "Django",
-      "FastAPI"
-    ]
+    "technologies": ["Python", "PyTorch", "Reinforcement Learning", "Computer Vision", "NLP"]
   },
   {
-    "id": "cert-aiml-nptel",
+    "id": "patent-gig",
     "type": "achievement",
-    "title": "AI & Machine Learning Certification",
-    "organization": "NPTEL (IIT)",
-    "location": "Online",
-    "startDate": "2024-01",
-    "endDate": "2024-04",
+    "title": "Published Patent Application — GIG idea-ranking system",
+    "organization": "Indian Patent Office · Application No. 202611004448 A",
+    "location": "India",
+    "startDate": "2026-02",
     "description": [
-      "Comprehensive course on AI and ML fundamentals from IIT professors",
-      "Topics: Neural Networks, Deep Learning, Optimization, Model Evaluation",
-      "Hands-on projects on classification, regression, and clustering",
-      "Top 5% score in final examination"
+      "Co-inventor of a method and system for generating, ranking and validating ideas using AI, causal reasoning and blockchain-based provenance"
     ],
-    "technologies": [
-      "Python",
-      "TensorFlow",
-      "Scikit-learn",
-      "NumPy"
-    ]
-  },
-  {
-    "id": "cert-probability-coursera",
-    "type": "achievement",
-    "title": "Probability & Statistics Certification",
-    "organization": "Coursera (Stanford University)",
-    "location": "Online",
-    "startDate": "2023-09",
-    "endDate": "2023-12",
-    "description": [
-      "Advanced probability theory and statistical methods",
-      "Hypothesis testing, regression analysis, Bayesian inference",
-      "Applications in machine learning and data science",
-      "Essential foundation for AI/ML model development"
-    ],
-    "technologies": [
-      "Python",
-      "R",
-      "Statistics",
-      "Mathematics"
-    ]
-  },
-  {
-    "id": "cert-computer-vision",
-    "type": "achievement",
-    "title": "Computer Vision Certification",
-    "organization": "Coursera",
-    "location": "Online",
-    "startDate": "2024-03",
-    "endDate": "2024-05",
-    "description": [
-      "Deep learning for computer vision applications",
-      "CNNs, object detection (YOLO, R-CNN), image segmentation",
-      "Hands-on projects on image classification and real-time detection",
-      "Applied knowledge in Blind Cap project (97% accuracy)"
-    ],
-    "technologies": [
-      "Python",
-      "TensorFlow",
-      "OpenCV",
-      "YOLOv8"
-    ]
-  },
-  {
-    "id": "cert-dsa-nptel",
-    "type": "achievement",
-    "title": "Data Structures & Algorithms Certification",
-    "organization": "NPTEL (IIT)",
-    "location": "Online",
-    "startDate": "2023-01",
-    "endDate": "2023-04",
-    "description": [
-      "Comprehensive coverage of DSA fundamentals",
-      "Trees, graphs, dynamic programming, greedy algorithms",
-      "Algorithm complexity analysis and optimization",
-      "Strong foundation for efficient code implementation"
-    ],
-    "technologies": [
-      "Python",
-      "C++",
-      "Algorithms",
-      "Data Structures"
-    ]
-  },
-  {
-    "id": "cert-rdbms-oracle",
-    "type": "achievement",
-    "title": "RDBMS Certification",
-    "organization": "Oracle Academy",
-    "location": "Online",
-    "startDate": "2023-06",
-    "endDate": "2023-08",
-    "description": [
-      "Relational database design and management",
-      "SQL queries, indexing, normalization, transactions",
-      "Database optimization and performance tuning",
-      "Applied in SAP HANA projects at ONGC"
-    ],
-    "technologies": [
-      "SQL",
-      "Oracle",
-      "PostgreSQL",
-      "MySQL"
-    ]
-  },
-  {
-    "id": "cert-accounting-cycle-uci",
-    "type": "achievement",
-    "title": "Completing the Accounting Cycle",
-    "organization": "University of California, Irvine - The Paul Merage School of Business",
-    "location": "Online",
-    "startDate": "2024-02",
-    "endDate": "2024-03",
-    "description": [
-      "Comprehensive understanding of the accounting cycle",
-      "Financial statements, journal entries, and closing procedures",
-      "Analyzing business transactions and maintaining ledgers",
-      "Essential foundation for financial data analysis"
-    ],
-    "technologies": [
-      "Accounting",
-      "Excel",
-      "Financial Analysis",
-      "Data Analytics"
-    ]
-  },
-  {
-    "id": "cert-eda-ml-ibm",
-    "type": "achievement",
-    "title": "Exploratory Data Analysis for Machine Learning",
-    "organization": "IBM",
-    "location": "Online",
-    "startDate": "2024-03",
-    "endDate": "2024-04",
-    "description": [
-      "Advanced EDA techniques for ML model preparation",
-      "Data visualization, feature engineering, and data cleaning",
-      "Statistical analysis and outlier detection methods",
-      "Practical applications in real-world ML projects"
-    ],
-    "technologies": [
-      "Python",
-      "Pandas",
-      "Matplotlib",
-      "Seaborn"
-    ]
+    "technologies": ["LLMs", "Causal Reasoning", "FAISS"],
+    "icon": "patent"
   },
   {
     "id": "cert-cv-image-processing-ibm",
@@ -224,20 +79,19 @@
     "title": "Introduction to Computer Vision and Image Processing",
     "organization": "IBM",
     "location": "Online",
-    "startDate": "2025-03",
-    "endDate": "2025-04",
-    "description": [
-      "Fundamentals of computer vision and image processing",
-      "Image filtering, edge detection, and feature extraction",
-      "Deep learning for image classification and object detection",
-      "Hands-on implementation of CV algorithms"
-    ],
-    "technologies": [
-      "Python",
-      "OpenCV",
-      "PIL",
-      "NumPy"
-    ]
+    "startDate": "2025-04",
+    "technologies": ["Computer Vision", "OpenCV", "Python"],
+    "icon": "certificate"
+  },
+  {
+    "id": "cert-ml-nptel",
+    "type": "achievement",
+    "title": "Introduction to Machine Learning",
+    "organization": "NPTEL",
+    "location": "Online",
+    "startDate": "2025-01",
+    "technologies": ["Machine Learning", "Python"],
+    "icon": "certificate"
   },
   {
     "id": "cert-power-bi-microsoft",
@@ -245,19 +99,58 @@
     "title": "Creative Designing in Power BI",
     "organization": "Microsoft",
     "location": "Online",
-    "startDate": "2024-10",
-    "endDate": "2024-11",
-    "description": [
-      "Advanced Power BI dashboard design and visualization",
-      "Custom visuals, themes, and interactive reports",
-      "DAX formulas and data modeling best practices",
-      "Creating compelling business intelligence solutions"
-    ],
-    "technologies": [
-      "Power BI",
-      "DAX",
-      "Data Visualization",
-      "Business Intelligence"
-    ]
+    "startDate": "2024-11",
+    "technologies": ["Power BI", "Data Visualization"],
+    "icon": "certificate"
+  },
+  {
+    "id": "cert-daa-nptel",
+    "type": "achievement",
+    "title": "Design and Analysis of Algorithms",
+    "organization": "NPTEL",
+    "location": "Online",
+    "startDate": "2024-07",
+    "technologies": ["Algorithms", "Data Structures"],
+    "icon": "certificate"
+  },
+  {
+    "id": "cert-eda-ml-ibm",
+    "type": "achievement",
+    "title": "Exploratory Data Analysis for Machine Learning",
+    "organization": "IBM",
+    "location": "Online",
+    "startDate": "2024-04",
+    "technologies": ["Pandas", "Python", "Statistics"],
+    "icon": "certificate"
+  },
+  {
+    "id": "cert-accounting-cycle-uci",
+    "type": "achievement",
+    "title": "Completing the Accounting Cycle",
+    "organization": "University of California, Irvine — Paul Merage School of Business",
+    "location": "Online",
+    "startDate": "2024-03",
+    "technologies": ["Accounting", "Financial Analysis"],
+    "icon": "certificate"
+  },
+  {
+    "id": "cert-probability-coursera",
+    "type": "achievement",
+    "title": "Probability and Statistics",
+    "organization": "Coursera",
+    "location": "Online",
+    "startDate": "2023-09",
+    "technologies": ["Statistics", "Probability"],
+    "icon": "certificate"
+  },
+  {
+    "id": "cert-sql-oracle",
+    "type": "achievement",
+    "title": "Database Programming with SQL",
+    "organization": "Oracle",
+    "location": "Online",
+    "startDate": "2023-03",
+    "technologies": ["SQL"],
+    "icon": "certificate"
   }
 ]

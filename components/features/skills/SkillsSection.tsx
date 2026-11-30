@@ -1,102 +1,236 @@
 /**
- * SkillsSection
- * 3D interactive globe showcasing technical skills.
+ * SkillsSection — chapter 技 (Skills).
  *
- * PERFORMANCE — the globe pulls in three, @react-three/fiber and drei, which
- * together were the largest single item in the initial JS payload and were
- * downloaded on every visit whether or not the visitor ever scrolled this far.
+ * The 3D "Neural Ink Constellation" on the left, a reading panel on the right.
+ * The panel is not decoration: it is the complete, plain-text skill list (so the
+ * content is crawlable, screen-reader friendly, and still there if WebGL is
+ * unavailable) and it narrates whatever the visitor is pointing at.
  *
- * It is now split into its own chunk (ssr:false — it needs WebGL and cannot be
- * server-rendered anyway) AND only mounted once the section is actually near
- * the viewport, so the download is deferred rather than merely moved off the
- * critical path.
- *
- * The placeholder reserves the same height, so deferring it costs no layout
- * shift.
+ * PERFORMANCE — three / fiber / drei live in their own chunk (ssr:false) and are
+ * only fetched once the section is near the viewport. The render loop is paused
+ * whenever the canvas scrolls out of view.
  */
 
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Crosshair, RotateCcw } from 'lucide-react'
 import { SectionHeader } from '@/components/ui/SectionHeader'
-import type { SkillCategory } from '@/lib/types'
+import { buildSkillGraph } from '@/lib/skills-graph'
+import { useReducedMotion } from '@/lib/hooks/useReducedMotion'
+import type { Project, SkillCategory, TimelineItem } from '@/lib/types'
 
-const SkillsGlobe = dynamic(
-  () => import('./SkillsGlobe').then((m) => ({ default: m.SkillsGlobe })),
-  {
-    ssr: false,
-    loading: () => <GlobePlaceholder />,
-  }
+const SkillsConstellation = dynamic(
+  () => import('./SkillsConstellation').then((m) => ({ default: m.SkillsConstellation })),
+  { ssr: false, loading: () => <CanvasPlaceholder /> }
 )
 
-function GlobePlaceholder() {
+function CanvasPlaceholder() {
   return (
-    <div className="flex h-[460px] w-full items-center justify-center rounded-xl border border-accent/30 bg-card sm:h-[520px]">
-      {/* Neutral copy — this panel is also the resting state if WebGL or the
-          globe chunk never arrives, so it must not promise a load. */}
-      <span className="font-mono text-sm text-muted">墨 · skills globe</span>
+    <div className="flex h-full w-full items-center justify-center">
+      <span className="font-mono text-sm text-muted">墨 · drawing the constellation…</span>
     </div>
   )
 }
 
-interface SkillsSectionProps {
-  /** Fetched on the server in app/page.tsx. */
-  skills: SkillCategory[]
+function hasWebGL() {
+  try {
+    const c = document.createElement('canvas')
+    return Boolean(c.getContext('webgl2') || c.getContext('webgl'))
+  } catch {
+    return false
+  }
 }
 
-export function SkillsSection({ skills }: SkillsSectionProps) {
+interface SkillsSectionProps {
+  skills: SkillCategory[]
+  projects: Project[]
+  timeline: TimelineItem[]
+}
+
+export function SkillsSection({ skills, projects, timeline }: SkillsSectionProps) {
+  const graph = useMemo(() => buildSkillGraph(skills, projects, timeline), [skills, projects, timeline])
+  const reducedMotion = useReducedMotion()
+
   const holderRef = useRef<HTMLDivElement>(null)
-  const [shouldMount, setShouldMount] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const [webgl, setWebgl] = useState(true)
+
+  const [hovered, setHovered] = useState<string | null>(null)
+  const [pinned, setPinned] = useState<string | null>(null)
+  const [focus, setFocus] = useState<string | null>(null)
+  const active = hovered ?? pinned
 
   useEffect(() => {
     const el = holderRef.current
     if (!el) return
-
-    // No IntersectionObserver: mount anyway rather than never. Deferred to a
-    // task so this is not a synchronous setState inside the effect body.
     if (typeof IntersectionObserver === 'undefined') {
-      const t = window.setTimeout(() => setShouldMount(true), 0)
+      const t = window.setTimeout(() => {
+        setWebgl(hasWebGL())
+        setMounted(true)
+        setVisible(true)
+      }, 0)
       return () => window.clearTimeout(t)
     }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue
-          setShouldMount(true)
-          observer.disconnect()
-        }
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setWebgl(hasWebGL())
+        setMounted(true)
+        near.disconnect()
       },
-      // Start fetching a little before it is reached so the globe is ready by
-      // the time it scrolls into view.
-      { rootMargin: '400px 0px' }
+      { rootMargin: '500px 0px' }
     )
-
-    /*
-      Note the deliberate absence of a timed failsafe here, unlike InkReveal.
-      There, a failsafe guarantees TEXT becomes readable — non-negotiable. Here
-      it would download ~330KB of WebGL libraries for every visitor who never
-      scrolls this far, which defeats the whole point of deferring it. The
-      feature-detection branch above covers the only realistic way the observer
-      is unavailable, and the fallback if it somehow never fires is a static
-      panel rather than missing content.
-    */
-    observer.observe(el)
-    return () => observer.disconnect()
+    const onScreen = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
+    near.observe(el)
+    onScreen.observe(el)
+    return () => {
+      near.disconnect()
+      onScreen.disconnect()
+    }
   }, [])
+
+  const activeNode = active ? graph.nodes.find((n) => n.id === active) : null
+  const pairedWith = useMemo(() => {
+    if (!active) return []
+    return graph.edges
+      .filter((e) => e.a === active || e.b === active)
+      .sort((x, y) => y.weight - x.weight)
+      .slice(0, 6)
+      .map((e) => (e.a === active ? e.b : e.a))
+  }, [active, graph])
 
   return (
     <section id="skills" className="section-padding">
       <div className="container">
-        <SectionHeader terminalPath="~/skills" title="Technical Skills" />
+        <SectionHeader
+          chapter="技 · Chapter III"
+          terminalPath="~/skills"
+          title="Skill Constellation"
+          description="Every thread is real: two skills are joined only when I used them together in a project or role."
+        />
 
-        <div
-          ref={holderRef}
-          className="mt-8 sm:mt-10 md:mt-12"
-          style={{ touchAction: 'pan-y' }}
-        >
-          {shouldMount ? <SkillsGlobe skillsData={skills} /> : <GlobePlaceholder />}
+        <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+          {/* The 3D view */}
+          <div
+            ref={holderRef}
+            className="relative h-[420px] overflow-hidden rounded-2xl border border-sumi/10 bg-paper-raised/60 sm:h-[520px]"
+            style={{ touchAction: 'pan-y' }}
+          >
+            {mounted && webgl ? (
+              <SkillsConstellation
+                graph={graph}
+                active={active}
+                focusCategory={focus}
+                onHover={setHovered}
+                onSelect={(s) => setPinned((p) => (p === s ? null : s))}
+                running={visible}
+                reducedMotion={reducedMotion}
+              />
+            ) : mounted ? (
+              <div className="flex h-full items-center justify-center p-8 text-center text-sm text-muted">
+                3D view needs WebGL. The full skill list is in the panel.
+              </div>
+            ) : (
+              <CanvasPlaceholder />
+            )}
+
+            <p className="pointer-events-none absolute bottom-3 left-4 font-mono text-[11px] text-muted">
+              drag to orbit · hover a star · click to pin
+            </p>
+            {(focus || pinned) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFocus(null)
+                  setPinned(null)
+                }}
+                className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-lg border border-sumi/15 bg-paper-raised px-3 py-1.5 text-xs font-semibold text-sumi hover:border-vermillion hover:text-vermillion"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset view
+              </button>
+            )}
+          </div>
+
+          {/* The reading panel */}
+          <aside className="flex flex-col gap-4">
+            <div className="min-h-[9.5rem] rounded-2xl border border-sumi/10 bg-paper-raised p-4" aria-live="polite">
+              {activeNode ? (
+                <>
+                  <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: activeNode.color }}>
+                    {activeNode.category}
+                  </p>
+                  <h3 className="mt-1 text-xl font-bold text-sumi">{activeNode.id}</h3>
+                  {activeNode.usedIn.length > 0 ? (
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      <span className="font-semibold text-sumi">Used in: </span>
+                      {activeNode.usedIn.join(' · ')}
+                    </p>
+                  ) : (
+                    <p className="mt-2 text-sm text-muted-foreground">Part of my toolkit; not tied to a listed project.</p>
+                  )}
+                  {pairedWith.length > 0 && (
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      <span className="font-semibold text-sumi">Paired with: </span>
+                      {pairedWith.join(', ')}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-vermillion">How to read it</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    Rings are disciplines, stars are skills, and bigger stars have been used in more
+                    places. Red sparks run along the threads between skills I&apos;ve combined.
+                  </p>
+                </>
+              )}
+            </div>
+
+            <ul className="flex flex-col gap-2">
+              {graph.categories.map((cat) => {
+                const on = focus === cat.name
+                return (
+                  <li key={cat.name}>
+                    <button
+                      type="button"
+                      onClick={() => setFocus(on ? null : cat.name)}
+                      aria-pressed={on}
+                      className={`w-full rounded-xl border p-3 text-left transition-all ${
+                        on ? 'border-vermillion bg-vermillion/5' : 'border-sumi/10 bg-paper-raised hover:border-sumi/30'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 text-sm font-bold text-sumi">
+                        <span className="h-2.5 w-2.5 rounded-full" style={{ background: cat.color }} />
+                        {cat.name}
+                        <span className="ml-auto inline-flex items-center gap-1 font-mono text-[11px] font-normal text-muted">
+                          {cat.skills.length}
+                          <Crosshair className="h-3.5 w-3.5" />
+                        </span>
+                      </span>
+                      <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground">
+                        {cat.skills.map((s, i) => (
+                          <span key={s}>
+                            <span
+                              onMouseEnter={() => setHovered(s)}
+                              onMouseLeave={() => setHovered(null)}
+                              className={active === s ? 'font-semibold text-vermillion' : ''}
+                            >
+                              {s}
+                            </span>
+                            {i < cat.skills.length - 1 ? ', ' : ''}
+                          </span>
+                        ))}
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </aside>
         </div>
       </div>
     </section>

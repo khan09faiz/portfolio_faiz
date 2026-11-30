@@ -114,9 +114,10 @@ export function ContactSection() {
         <div className="container max-w-5xl">
           {/* Header */}
           <SectionHeader
+            chapter="縁 · Chapter VI"
             terminalPath="~/contact"
-            title="Get In Touch"
-            description="Have a project in mind or want to collaborate? Let's connect!"
+            title="Let's Connect"
+            description="Hiring for an AI / ML role, or have something worth building? I reply to every message."
           />
 
           <div className="mt-12 grid lg:grid-cols-2 gap-8">
@@ -124,7 +125,7 @@ export function ContactSection() {
             <motion.div
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false, margin: "-100px" }}
+              viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.5 }}
             >
               <Card variant="elevated">
@@ -133,7 +134,7 @@ export function ContactSection() {
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: false }}
+                  viewport={{ once: true }}
                   transition={{ delay: 0.1 }}
                 >
                   <label htmlFor="name" className="block text-sm font-medium mb-2">
@@ -155,7 +156,7 @@ export function ContactSection() {
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: false }}
+                  viewport={{ once: true }}
                   transition={{ delay: 0.2 }}
                 >
                   <label htmlFor="email" className="block text-sm font-medium mb-2">
@@ -177,7 +178,7 @@ export function ContactSection() {
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: false }}
+                  viewport={{ once: true }}
                   transition={{ delay: 0.3 }}
                 >
                   <label htmlFor="subject" className="block text-sm font-medium mb-2">
@@ -199,7 +200,7 @@ export function ContactSection() {
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: false }}
+                  viewport={{ once: true }}
                   transition={{ delay: 0.4 }}
                 >
                   <label htmlFor="message" className="block text-sm font-medium mb-2">
@@ -221,7 +222,7 @@ export function ContactSection() {
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: false }}
+                  viewport={{ once: true }}
                   transition={{ delay: 0.5 }}
                 >
                   <Button
@@ -244,14 +245,14 @@ export function ContactSection() {
               className="space-y-6"
               initial={{ opacity: 0, x: 50 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false, margin: "-100px" }}
+              viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.5 }}
             >
               {/* Info Card */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false }}
+                viewport={{ once: true }}
                 transition={{ delay: 0.1 }}
                 whileHover={{ scale: 1.02, y: -3 }}
               >
@@ -305,7 +306,7 @@ export function ContactSection() {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false }}
+                viewport={{ once: true }}
                 transition={{ delay: 0.2 }}
                 whileHover={{ scale: 1.02, y: -3 }}
               >
@@ -321,7 +322,7 @@ export function ContactSection() {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false }}
+                viewport={{ once: true }}
                 transition={{ delay: 0.3 }}
                 whileHover={{ scale: 1.02, y: -3 }}
               >

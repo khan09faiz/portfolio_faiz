@@ -20,6 +20,11 @@ interface SectionHeaderProps {
   title: string
   description?: string | React.ReactNode
   className?: string
+  /**
+   * Walkthrough chapter marker, "<kanji> · <label>", e.g. "技 · Chapter III".
+   * The kanji is painted large and faint behind the title as a chapter card.
+   */
+  chapter?: string
   /** Retained for API compatibility with existing call sites. */
   isInView?: boolean
 }
@@ -29,9 +34,25 @@ export function SectionHeader({
   title,
   description,
   className,
+  chapter,
 }: SectionHeaderProps) {
+  const [kanji, chapterLabel] = chapter ? chapter.split(' · ') : []
+
   return (
-    <div className={cn('text-center mb-10 sm:mb-14', className)}>
+    <div className={cn('relative text-center mb-10 sm:mb-14', className)}>
+      {kanji && (
+        <span
+          aria-hidden="true"
+          className="chapter-kanji pointer-events-none absolute left-1/2 top-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 select-none text-[9rem] font-bold leading-none text-sumi/[0.05] sm:text-[12rem]"
+        >
+          {kanji}
+        </span>
+      )}
+      {chapterLabel && (
+        <p className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.35em] text-vermillion">
+          {chapterLabel}
+        </p>
+      )}
       {/* Hanko seal with the path label */}
       <div className="mb-5 flex items-center justify-center gap-2.5">
         <span className="hanko-seal h-6 w-6 font-mono text-[11px] font-bold leading-none">

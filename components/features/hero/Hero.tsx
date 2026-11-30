@@ -1,299 +1,227 @@
 /**
- * Hero Component
- * Main hero section with animated code, rotating roles, and stats
+ * Hero — the prologue of the walkthrough.
+ *
+ * Left: who, what, and proof in four real numbers (every one traceable to the
+ * resume). Right: a layered sumi-e "diorama" — sun, samurai, seal and focus
+ * tags sit at different depths and the whole stage tilts with the pointer, so
+ * the scene reads as 3D without loading any WebGL on the first screen.
+ *
+ * The previous version carried a fake typing-code card and vague stats
+ * ("60+ Technologies"); both are gone in favour of facts.
  */
 
 'use client'
 
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
-import { StatCard, StatCardGrid } from '@/components/ui/StatCard'
-import { 
-  Github, 
-  Linkedin, 
-  Mail, 
-  Code2, 
-  Rocket, 
-  GraduationCap, 
-  Award,
-  FileCheck,
-  Download
-} from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowDown, Download, Mail } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants'
 import { SwordSlash } from '@/components/ui/SwordSlash'
 import { Samurai } from '@/components/ui/sumie/SumieArt'
-import Link from 'next/link'
+import { useTilt } from '@/lib/hooks/useTilt'
 
-// Code snippet for typing animation
-const codeSnippet = `const developer = {
-  name: "${SITE_CONFIG.name}",
-  role: "${SITE_CONFIG.title}",
-  location: "${SITE_CONFIG.person.location}",
-  
-  passions: [
-    "Machine Learning",
-    "Computer Vision", 
-    "Full Stack Dev"
-  ],
-  
-  build: async () => {
-    const skills = await this.learn();
-    const projects = this.create(skills);
-    return this.deploy(projects);
-  }
-};
+const FOCUS = ['LLMs & RAG', 'Reinforcement Learning', 'Computer Vision', 'AI Agents'] as const
 
-developer.build();`
+const HIGHLIGHTS = [
+  { value: '3', label: 'Internships', detail: 'Accenture · ONGC · Tenet', href: '#timeline' },
+  { value: '1', label: 'Published patent', detail: 'App. 202611004448 A', href: '#timeline' },
+  { value: '7', label: 'Shipped projects', detail: 'LLM · RL · CV · agents', href: '#projects' },
+  { value: '8.0', label: 'CGPA', detail: 'B.Tech CSE (AI & ML)', href: '#timeline' },
+] as const
 
-// Rotating roles
-const roles = [
-  'AI/ML Engineer',
-  'Full Stack Developer',
-  'Problem Solver',
-  'Code Enthusiast',
-]
+function scrollTo(hash: string) {
+  const el = document.getElementById(hash.replace('#', ''))
+  if (!el) return
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 72, behavior: 'smooth' })
+}
 
-// Stats data with navigation
-const stats = [
-  { 
-    icon: Code2, 
-    value: '7+', 
-    label: 'Projects', 
-    color: 'text-blue-500', 
-    fill: 'fill-blue-500/20',
-    href: '#projects',
-    description: 'View my projects'
-  },
-  { 
-    icon: Rocket, 
-    value: '60+', 
-    label: 'Technologies', 
-    color: 'text-purple-500', 
-    fill: 'fill-purple-500/20',
-    href: '#skills',
-    description: 'Technical skills'
-  },
-  { 
-    icon: FileCheck, 
-    value: '5+', 
-    label: 'Certificates', 
-    color: 'text-crimson', 
-    fill: 'fill-crimson/20',
-    href: '#timeline',
-    description: 'Professional certifications'
-  },
-  { 
-    icon: GraduationCap, 
-    value: 'B.Tech', 
-    label: 'Degree', 
-    color: 'text-sumi', 
-    fill: 'fill-sumi/20',
-    href: '#timeline',
-    description: 'Education background'
-  },
-]
-
-export function Hero() {
-  const [currentRole, setCurrentRole] = useState(0)
-  const [displayedCode, setDisplayedCode] = useState('')
-  const [isTyping, setIsTyping] = useState(true)
-
-  // Rotate roles
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentRole((prev) => (prev + 1) % roles.length)
-    }, 3000)
-    return () => clearInterval(interval)
-  }, [])
-
-  // Typing animation for code
-  useEffect(() => {
-    if (!isTyping) return
-
-    let currentIndex = 0
-    const typingInterval = setInterval(() => {
-      if (currentIndex <= codeSnippet.length) {
-        setDisplayedCode(codeSnippet.slice(0, currentIndex))
-        currentIndex++
-      } else {
-        setIsTyping(false)
-        clearInterval(typingInterval)
-      }
-    }, 30)
-
-    return () => clearInterval(typingInterval)
-  }, [isTyping])
+/** The tilting sumi-e stage on the right. */
+function Diorama() {
+  const stage = useTilt<HTMLDivElement>({ max: 10, lift: 0 })
 
   return (
-    <section className="min-h-screen relative overflow-hidden flex items-center">
-      {/* Samurai crest, set into the paper on the right. Sits behind everything
-          and is clipped by the section, so it reads as a printed watermark
-          rather than a floating logo. */}
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-0 flex items-center justify-end overflow-hidden">
-        <Samurai
-          className="h-[min(80vh,40rem)] w-auto translate-x-[22%] opacity-[0.13] lg:translate-x-[8%] lg:opacity-[0.16]"
-          roughness={2}
+    <div className="relative mx-auto aspect-[4/5] w-full max-w-[26rem] [perspective:1100px]">
+      <div
+        ref={stage}
+        className="relative h-full w-full rounded-[2rem] border border-sumi/10 bg-paper-raised/70 shadow-[0_30px_60px_-30px_rgb(var(--sumi)/0.35)] [transform-style:preserve-3d]"
+      >
+        {/* Glare that follows the pointer */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[2rem]"
+          style={{
+            background:
+              'radial-gradient(circle at var(--tilt-x,50%) var(--tilt-y,30%), rgb(255 255 255 / 0.22), transparent 45%)',
+            transform: 'translateZ(100px)',
+          }}
         />
-      </div>
 
-      {/* Katana streak across the hero, once on load */}
+        {/* Layer 1 — hinomaru, deepest */}
+        <div
+          aria-hidden="true"
+          className="absolute left-1/2 top-[12%] aspect-square h-[58%] rounded-full bg-vermillion/90"
+          style={{ transform: 'translateX(-50%) translateZ(2px)' }}
+        />
+
+        {/* Layer 2 — mountain wash */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 400 120"
+          className="absolute inset-x-0 bottom-[14%] w-full text-sumi/15"
+          style={{ transform: 'translateZ(18px)' }}
+        >
+          <path d="M0 120 L70 50 L120 85 L190 20 L260 80 L320 45 L400 110 L400 120 Z" fill="currentColor" />
+        </svg>
+
+        {/* Layer 3 — the samurai */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-[6%] flex justify-center text-sumi"
+          style={{ transform: 'translateZ(50px)' }}
+        >
+          <Samurai className="h-[72%] max-h-[22rem] w-auto" showSun={false} roughness={2} />
+        </div>
+
+        {/* Layer 4 — hanko seal, nearest */}
+        <div
+          aria-hidden="true"
+          className="hanko-seal absolute right-[9%] top-[8%] h-14 w-14 text-2xl font-bold"
+          style={{ transform: 'translateZ(80px)' }}
+        >
+          道
+        </div>
+
+        {/* Focus tags floating at different depths */}
+        {[
+          { text: 'RAG', cls: 'left-[7%] top-[22%]', z: 70 },
+          { text: 'PPO', cls: 'right-[6%] top-[46%]', z: 55 },
+          { text: 'YOLO', cls: 'left-[5%] bottom-[30%]', z: 90 },
+          { text: 'LoRA', cls: 'right-[12%] bottom-[16%]', z: 65 },
+        ].map((tag) => (
+          <span
+            key={tag.text}
+            aria-hidden="true"
+            className={`absolute ${tag.cls} rounded-full border border-sumi/15 bg-paper-raised px-3 py-1 font-mono text-xs font-semibold text-sumi shadow-sm`}
+            style={{ transform: `translateZ(${tag.z}px)` }}
+          >
+            {tag.text}
+          </span>
+        ))}
+
+        <p
+          aria-hidden="true"
+          className="absolute bottom-4 left-0 right-0 text-center font-mono text-[10px] uppercase tracking-[0.3em] text-muted"
+          style={{ transform: 'translateZ(30px)' }}
+        >
+          move your cursor
+        </p>
+      </div>
+    </div>
+  )
+}
+
+export function Hero() {
+  const [focus, setFocus] = useState(0)
+
+  useEffect(() => {
+    const id = setInterval(() => setFocus((i) => (i + 1) % FOCUS.length), 2600)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    <section id="prologue" className="relative flex min-h-[calc(100vh-4rem)] items-center overflow-hidden">
       <SwordSlash delay={350} />
 
       <div className="container relative z-10 py-12 sm:py-16">
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-          {/* Left Column - Text Content */}
-          <div className="space-y-4 sm:space-y-6 text-center lg:text-left">
-            {/* Download Resume Button */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              className="mb-2"
-            >
+        <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+          {/* Left — the facts */}
+          <div className="text-center lg:text-left">
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-vermillion/25 bg-vermillion/5 px-3 py-1 font-mono text-xs text-vermillion">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-vermillion" />
+              Open to AI / ML engineering roles
+            </p>
+
+            <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl xl:text-7xl">
+              <span className="text-gradient">{SITE_CONFIG.name}</span>
+            </h1>
+
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 text-xl font-semibold text-sumi sm:text-2xl lg:justify-start">
+              <span>AI / ML Engineer</span>
+              <span className="text-muted">·</span>
+              <span className="inline-block h-[1.35em] overflow-hidden align-bottom leading-[1.35em] text-vermillion">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={FOCUS[focus]}
+                    initial={{ y: '100%', opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: '-100%', opacity: 0 }}
+                    transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+                    className="block whitespace-nowrap"
+                  >
+                    {FOCUS[focus]}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+            </div>
+
+            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg lg:mx-0">
+              I build LLM retrieval, reinforcement learning and computer vision systems in Python,
+              from vectorizing 8M+ records for semantic search at ONGC to a patented idea-ranking
+              engine. Final-year B.Tech, AI &amp; ML, at Manipal University Jaipur.
+            </p>
+
+            <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
               <a
                 href="/resume"
                 download="Mohammad_Faiz_Khan_Resume.pdf"
-                className="group inline-flex items-center gap-2 text-primary text-sm sm:text-base md:text-lg font-mono bg-primary/10 px-4 py-2 rounded-lg hover:bg-primary/20 hover:shadow-glow-md hover:scale-105 transition-all duration-300"
+                className="press-ink inline-flex items-center gap-2 rounded-lg bg-sumi px-5 py-3 text-sm font-semibold text-paper shadow-sm transition-colors hover:bg-vermillion"
               >
-                <Download className="h-4 w-4 sm:h-5 sm:w-5 group-hover:animate-bounce" />
-                <span>Download Resume</span>
-                <span className="text-xs opacity-70">📄</span>
+                <Download className="h-4 w-4" />
+                Download resume
               </a>
-            </motion.div>
-
-            {/* Name */}
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold leading-tight mb-4"
-            >
-              <span className="text-gradient drop-shadow-glow">{SITE_CONFIG.name}</span>
-            </motion.h1>
-
-            {/* Rotating Role */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              className="h-10 sm:h-12 md:h-16 mb-6"
-            >
-              <AnimatePresence mode="wait">
-                <motion.h2
-                  key={currentRole}
-                  initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                  transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] as const }}
-                  className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-primary flex items-center gap-2 sm:gap-3 justify-center lg:justify-start"
-                >
-                  <span className="text-lg sm:text-xl">▸</span>
-                  {roles[currentRole]}
-                </motion.h2>
-              </AnimatePresence>
-            </motion.div>
-
-            {/* Description */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              className="text-sm sm:text-base lg:text-lg text-muted-foreground max-w-2xl mx-auto lg:mx-0 leading-relaxed"
-            >
-              Hey! I&apos;m Faiz, a builder who thinks in algorithms and dreams in code. By day, I&apos;m exploring ML and reinforcement learning. By night, debugging or diving into stock markets 📈. I love tech, competition, and figuring out how things work. Football is my daily reset. Travel sparks my best ideas.
-            </motion.p>
-
-            {/* Hala Madrid - Center aligned */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
-              className="text-sm sm:text-base lg:text-lg text-muted-foreground text-center mt-6"
-            >
-              Hala Madrid!!! ⚽
-            </motion.p>
-          </div>
-
-          {/* Right Column - Code Card */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.3 }}
-          >
-            <Card variant="elevated" className="overflow-hidden border-primary/20 shadow-glow-md hover:shadow-glow-xl hover:scale-105 hover:-rotate-1 transition-all duration-500 group">
-              {/* Terminal Header */}
-              <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-primary/10">
-                <div className="flex items-center gap-2">
-                  <div className="flex gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-red-500 cursor-pointer hover:bg-red-400 transition-colors" />
-                    <div className="w-3 h-3 rounded-full bg-yellow-500 cursor-pointer hover:bg-yellow-400 transition-colors" />
-                    <div className="w-3 h-3 rounded-full bg-sumi cursor-pointer hover:bg-sumi transition-colors" />
-                  </div>
-                  <span className="text-xs text-muted-foreground font-mono ml-2">
-                    ~/developer.ts
-                  </span>
-                </div>
-                <span className="text-[10px] text-primary font-mono">
-                  TypeScript
-                </span>
-              </div>
-
-              {/* Code Block */}
-              <pre className="text-[10px] xs:text-xs sm:text-sm font-mono max-h-[60vh] sm:max-h-none overflow-hidden">
-                <code className="text-foreground/90 block break-words whitespace-pre-wrap">
-                  {displayedCode}
-                  {isTyping && (
-                    <span className="inline-block w-1.5 h-3 sm:w-2 sm:h-4 bg-primary ml-1 animate-blink" />
-                  )}
-                </code>
-              </pre>
-            </Card>
-          </motion.div>
-        </div>
-
-        {/* Stats Section - Clickable Cards */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="mt-16 lg:mt-24"
-        >
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-4xl mx-auto">
-            {stats.map((stat, index) => (
-              <Link
-                key={stat.label}
-                href={stat.href}
-                className="group block"
+              <button
+                type="button"
+                onClick={() => scrollTo('#projects')}
+                className="press-ink inline-flex items-center gap-2 rounded-lg border border-sumi/20 bg-paper-raised px-5 py-3 text-sm font-semibold text-sumi transition-colors hover:border-vermillion hover:text-vermillion"
               >
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
+                Begin the walkthrough
+                <ArrowDown className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollTo('#contact')}
+                className="press-ink inline-flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-vermillion"
+              >
+                <Mail className="h-4 w-4" />
+                Contact
+              </button>
+            </div>
+
+            {/* Proof, not adjectives */}
+            <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {HIGHLIGHTS.map((h) => (
+                <button
+                  key={h.label}
+                  type="button"
+                  onClick={() => scrollTo(h.href)}
+                  className="group rounded-xl border border-sumi/10 bg-paper-raised/80 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-vermillion/40 hover:shadow-md"
                 >
-                  <Card 
-                    hover 
-                    className="p-6 text-center cursor-pointer transition-all duration-300 group-hover:scale-110 group-hover:border-primary/60 group-hover:shadow-glow-lg group-hover:-translate-y-1"
-                  >
-                    <div className={`h-12 w-12 rounded-full ${stat.color.replace('text-', 'bg-')}/20 flex items-center justify-center mx-auto mb-3 transition-all duration-300 group-hover:scale-125 group-hover:${stat.color.replace('text-', 'bg-')}/40 group-hover:rotate-12`}>
-                      <stat.icon className={`h-6 w-6 ${stat.color} transition-all duration-300 group-hover:scale-110 group-hover:rotate-[360deg]`} />
-                    </div>
-                    <div className="text-2xl md:text-3xl font-bold mb-1 group-hover:text-primary transition-all duration-300 group-hover:scale-110">
-                      {stat.value}
-                    </div>
-                    <div className="text-xs md:text-sm text-muted-foreground group-hover:text-foreground transition-colors font-medium">
-                      {stat.label}
-                    </div>
-                    <div className="text-[10px] text-muted-foreground/50 mt-2 opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:translate-y-0 translate-y-2">
-                      Click to view
-                    </div>
-                  </Card>
-                </motion.div>
-              </Link>
-            ))}
+                  <dt className="sr-only">{h.label}</dt>
+                  <dd>
+                    <span className="block text-2xl font-bold text-sumi group-hover:text-vermillion">{h.value}</span>
+                    <span className="block text-xs font-semibold text-sumi">{h.label}</span>
+                    <span className="mt-0.5 block truncate text-[11px] text-muted">{h.detail}</span>
+                  </dd>
+                </button>
+              ))}
+            </dl>
           </div>
-        </motion.div>
+
+          {/* Right — the 3D diorama */}
+          <div className="hidden sm:block">
+            <Diorama />
+          </div>
+        </div>
       </div>
     </section>
   )

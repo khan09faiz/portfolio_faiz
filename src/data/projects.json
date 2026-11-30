@@ -1,110 +1,175 @@
 [
   {
     "id": "gig-idea-generation",
-    "title": "GIG - Greatest Idea Generation",
-    "description": "Decentralized idea generation platform using blockchain, federated learning, and LLMs to process 127 ideas per second with 100% data integrity.",
-    "longDescription": "Built a revolutionary decentralized platform for idea generation that combines blockchain technology with federated learning and multiple LLMs (Ollama). The system ensures user privacy through federated learning while maintaining data integrity using SHA-256 blockchain consensus. Implemented FAISS for intelligent idea clustering and semantic search. The platform can process and analyze 127 ideas per second while preserving user ownership and intellectual property rights through immutable blockchain records.",
+    "title": "GIG — Greatest Idea Generation",
+    "description": "A 27-module engine that generates ideas with local LLMs and ranks them with a 9-component score. Published patent application, co-inventor.",
+    "longDescription": "GIG generates ideas from natural-language prompts using local LLMs through Ollama, then ranks them with a 9-component hybrid score: Elo, Bayesian, uncertainty, sentiment, provenance, freshness, trend, causal and serendipity. MMR re-ranking keeps the shortlist diverse, and an ROI-risk feasibility module weighs whether an idea is worth pursuing. FAISS indexing powers similarity search, SHA-256 hash-chained provenance makes every idea's origin tamper-evident, and federated feedback aggregation (FedAvg, median, trimmed mean) lets the ranking learn without centralising user data. The method is the subject of Indian Patent Application No. 202611004448 A (published), on which I am a co-inventor.",
     "category": "AI/ML",
     "featured": true,
-    "technologies": [
-      "Python",
-      "FastAPI",
-      "Ollama",
-      "Blockchain",
-      "Federated Learning",
-      "FAISS",
-      "Docker",
-      "React"
-    ],
+    "technologies": ["Python", "FastAPI", "Ollama", "LLMs", "FAISS", "Causal Reasoning", "Federated Learning"],
     "links": {
       "github": "https://github.com/khan09faiz/Idea-Recommendation-model-"
     },
-    "date": "2025-09-01",
+    "date": "2026-01-01",
     "keyFeatures": [
-      "Decentralized architecture with blockchain consensus",
-      "Federated learning for privacy-preserving model training",
-      "Multi-LLM integration using Ollama",
-      "FAISS-powered semantic search and clustering",
-      "Real-time idea processing at 127 ideas/second",
-      "SHA-256 blockchain for immutable idea records",
-      "100% data integrity guarantee"
+      "27 integrated modules: 18 base plus 9 advanced",
+      "9-component hybrid ranking with MMR diversity re-ranking",
+      "Causal impact and ROI-risk feasibility scoring",
+      "FAISS vector indexing for similarity search",
+      "SHA-256 hash-chained provenance",
+      "Federated feedback aggregation (FedAvg, median, trimmed mean)"
     ],
     "impact": [
-      { "label": "Processing Speed", "value": "127 ideas/sec" },
-      { "label": "Data Integrity", "value": "100%" },
-      { "label": "User Privacy", "value": "Federated" }
+      { "label": "nDCG@3", "value": "86.54%" },
+      { "label": "Modules", "value": "27" },
+      { "label": "Patent", "value": "Published" }
+    ]
+  },
+  {
+    "id": "nimbuspay-ticket-triage",
+    "title": "NimbusPay Ticket Triage — LoRA Fine-tune",
+    "description": "LoRA fine-tune of Qwen2.5-1.5B-Instruct that turns support tickets into structured fields: 95.0% exact match on a 200-ticket dev set.",
+    "longDescription": "An end-to-end small-model fine-tuning project. I audited and cleaned the training data (171 rows dropped, 175 fixed, every change logged), added 500 synthetic rows, ran five training experiments and did error analysis on the results. The final LoRA adapter (r=16, 18.5M trainable parameters) on Qwen2.5-1.5B-Instruct reaches 95.0% exact match and 99.0% mean field accuracy on the dev set, against 0% for the base model with the same prompt.",
+    "category": "AI/ML",
+    "featured": true,
+    "technologies": ["Python", "PyTorch", "Transformers", "LoRA", "LLMs"],
+    "links": {
+      "github": "https://github.com/khan09faiz/nimbuspay-ticket-triage"
+    },
+    "date": "2026-11-01",
+    "keyFeatures": [
+      "Data audit with a row-level cleaning log",
+      "Synthetic data augmentation",
+      "5 tracked training experiments",
+      "Error analysis and reproducible Colab notebook",
+      "PEFT adapter ready to load on the base model"
+    ],
+    "impact": [
+      { "label": "Exact match", "value": "95.0%" },
+      { "label": "Field accuracy", "value": "99.0%" },
+      { "label": "Base model", "value": "0%" }
+    ]
+  },
+  {
+    "id": "hybrid-search-rag",
+    "title": "Hybrid-Search RAG Backend",
+    "description": "Retrieval API that fuses pgvector similarity with full-text search using Reciprocal Rank Fusion and MMR re-ranking.",
+    "longDescription": "A production-style retrieval backend. It covers document ingestion, chunking and embedding pipelines, plus a retrieval API that combines pgvector semantic search with PostgreSQL full-text search through Reciprocal Rank Fusion, then applies MMR re-ranking for diverse results. It ships with SQL migrations, request authentication, CORS and health endpoints, and is Dockerized.",
+    "category": "Backend",
+    "featured": true,
+    "technologies": ["Python", "FastAPI", "PostgreSQL", "pgvector", "LangChain", "RAG", "Docker"],
+    "date": "2025-10-01",
+    "keyFeatures": [
+      "Ingestion, chunking and embedding pipelines",
+      "Hybrid retrieval: pgvector + full-text search",
+      "Reciprocal Rank Fusion and MMR re-ranking",
+      "SQL migrations, auth, CORS and health checks",
+      "Dockerized deployment"
+    ],
+    "impact": [
+      { "label": "Retrieval", "value": "Hybrid" },
+      { "label": "Fusion", "value": "RRF + MMR" },
+      { "label": "Deploy", "value": "Docker" }
+    ]
+  },
+  {
+    "id": "metalscout",
+    "title": "MetalScout — Daily Lead Engine",
+    "description": "Finds manufacturers in India that buy raw metal, not traders. Crawls company sites daily, cites a source for every fact, and serves a dashboard.",
+    "longDescription": "MetalScout runs every day on its own. It searches the web with rotating queries, opens each company site in a real browser, extracts emails, phones, GSTIN, CIN, metals and quantities with the source URL for each fact, scores every lead, and publishes a dashboard plus dated Excel exports. An optional crew of agents on free models (Sorter, Analyst, Writer, Scout) adds deeper analysis and email drafts, and any fact an agent reports must quote the company's own page or it is rejected. In the cloud it runs on GitHub Actions, stores data in Neon Postgres and serves a password-protected dashboard on Vercel.",
+    "category": "Full-Stack",
+    "featured": true,
+    "technologies": ["Python", "Playwright", "AI Agents", "PostgreSQL", "Ollama"],
+    "links": {
+      "github": "https://github.com/khan09faiz/metalscout",
+      "live": "https://metalscout.vercel.app"
+    },
+    "date": "2026-11-01",
+    "keyFeatures": [
+      "Daily scheduled crawl with real-browser scraping",
+      "Every contact carries the URL it was read from",
+      "Rules-based agent orchestrator on free models",
+      "Dashboard, Excel, CSV and Google Sheet outputs",
+      "GitHub Actions + Neon + Vercel deployment"
+    ],
+    "impact": [
+      { "label": "Runs", "value": "Daily" },
+      { "label": "Facts", "value": "Source-cited" },
+      { "label": "Status", "value": "Live" }
     ]
   },
   {
     "id": "unified-stock-market",
-    "title": "Unified Stock Market Framework",
-    "description": "Advanced algorithmic trading framework combining SARIMA-GARCH time series forecasting, FinBERT sentiment analysis, and PPO reinforcement learning for 15.6% returns.",
-    "longDescription": "Developed a comprehensive algorithmic trading framework that unifies three powerful approaches: SARIMA-GARCH for time series forecasting, FinBERT for financial sentiment analysis, and Proximal Policy Optimization (PPO) for reinforcement learning-based trading decisions. The system achieved 15.6% returns with a Sharpe ratio of 0.89, outperforming traditional buy-and-hold strategy by 3.3%. Implemented robust backtesting, risk management, and real-time market data processing. Containerized with Docker for easy deployment and scalability.",
+    "title": "Quantitative Trading Framework",
+    "description": "PPO implemented from scratch with a custom Gym environment, SARIMA-GARCH forecasting and FinBERT sentiment. Beat buy-and-hold by 3.3%.",
+    "longDescription": "A reinforcement-learning trading framework. I implemented PPO from scratch with a custom Gym environment that models 0.2% transaction costs, stop-losses and reward shaping. SARIMA-GARCH forecasting and FinBERT news sentiment feed the agent's observations, over 500K+ weekly data points. On backtest the agent beat buy-and-hold by 3.3% with a Sharpe ratio of 0.89.",
     "category": "AI/ML",
-    "featured": true,
-    "technologies": [
-      "Python",
-      "SARIMA",
-      "GARCH",
-      "FinBERT",
-      "PPO",
-      "Reinforcement Learning",
-      "Docker",
-      "Pandas",
-      "NumPy"
-    ],
+    "featured": false,
+    "technologies": ["Python", "PyTorch", "Reinforcement Learning", "Statistics", "Transformers"],
     "links": {
       "github": "https://github.com/khan09faiz/Unified-stock-market"
     },
     "date": "2025-02-01",
     "keyFeatures": [
-      "SARIMA-GARCH time series forecasting",
-      "FinBERT sentiment analysis from financial news",
-      "PPO reinforcement learning for trading decisions",
-      "Comprehensive backtesting framework",
-      "Risk management with position sizing",
-      "Real-time market data integration",
-      "Docker containerization for deployment"
+      "PPO implemented from scratch",
+      "Custom Gym environment with costs and stop-loss",
+      "SARIMA-GARCH volatility-aware forecasting",
+      "FinBERT financial news sentiment",
+      "Backtesting against buy-and-hold"
     ],
     "impact": [
-      { "label": "Total Returns", "value": "15.6%" },
+      { "label": "vs Buy & Hold", "value": "+3.3%" },
       { "label": "Sharpe Ratio", "value": "0.89" },
-      { "label": "Outperformance", "value": "+3.3%" }
+      { "label": "Data points", "value": "500K+" }
+    ]
+  },
+  {
+    "id": "clara-agent-system",
+    "title": "Clara Agent System",
+    "description": "Pipeline that turns messy onboarding calls, chats and forms into versioned, deployable configurations for a Retell AI voice receptionist.",
+    "longDescription": "Clara is an AI receptionist for service companies. This system automates configuring her for a new client in two stages: a demo-call transcript produces a v1 configuration with extracted entities and flagged unknowns, then onboarding calls and forms are merged in to resolve unknowns and produce a v2 configuration with a deployable Retell system prompt. It never invents missing values: anything it cannot extract confidently goes to a questions list for human review. Conflict detection and a change log keep every version traceable.",
+    "category": "Backend",
+    "featured": false,
+    "technologies": ["Python", "LLMs", "AI Agents", "NLP"],
+    "links": {
+      "github": "https://github.com/khan09faiz/clara-agent-system"
+    },
+    "date": "2026-03-01",
+    "keyFeatures": [
+      "Ingests transcripts, chat logs, forms and audio",
+      "Versioned configs with merge and conflict detection",
+      "Unknowns flagged for review, never invented",
+      "Deployable Retell system prompt output"
+    ],
+    "impact": [
+      { "label": "Stages", "value": "Demo → Onboard" },
+      { "label": "Configs", "value": "Versioned" },
+      { "label": "Unknowns", "value": "Flagged" }
     ]
   },
   {
     "id": "blind-cap",
-    "title": "Blind Cap - Accessibility Wearable",
-    "description": "YOLOv8-powered wearable device for visually impaired users, achieving 97% detection accuracy with audio and haptic feedback for enhanced navigation.",
-    "longDescription": "Designed and developed an innovative wearable assistive device for visually impaired individuals using YOLOv8 for real-time object detection and OpenCV for computer vision processing. The system runs on Raspberry Pi 4, processing video at 30 FPS with 97% object detection accuracy. Provides multi-modal feedback through audio descriptions and haptic signals to guide users safely. Field tested with 15 users who reported 60% improvement in navigation confidence. Built with a $50 bill of materials, making it an affordable accessibility solution. Operates completely offline for reliability and privacy.",
+    "title": "Blind Cap — Assistive Vision",
+    "description": "CPU-only real-time vision pipeline for visually impaired users: object detection, monocular depth and priority-ranked spoken hazard alerts.",
+    "longDescription": "A real-time assistive vision pipeline that runs on a CPU with no GPU. YOLOv10 detects 15 Open Images classes, MiDaS estimates monocular depth to judge how close each object is, IoU tracking follows objects between frames, and a priority-ranked alert system speaks the most important hazards aloud, fully offline.",
     "category": "AI/ML",
-    "featured": true,
-    "technologies": [
-      "Python",
-      "YOLOv8",
-      "OpenCV",
-      "Raspberry Pi",
-      "TensorFlow Lite",
-      "Audio Feedback",
-      "Haptic Feedback"
-    ],
+    "featured": false,
+    "technologies": ["Python", "YOLO", "OpenCV", "Computer Vision", "PyTorch"],
     "links": {
       "github": "https://github.com/khan09faiz/blind-cap-object-detection"
     },
     "date": "2024-03-01",
     "keyFeatures": [
-      "YOLOv8 real-time object detection at 30 FPS",
-      "Multi-modal feedback (audio + haptic)",
-      "Raspberry Pi 4 edge deployment",
-      "Offline operation for reliability",
-      "Low-cost design ($50 BOM)",
-      "97% detection accuracy",
-      "User-tested with 15 visually impaired individuals"
+      "YOLOv10 detection on 15 classes",
+      "MiDaS monocular depth estimation",
+      "IoU-based object tracking",
+      "Priority-ranked offline spoken alerts",
+      "Runs CPU-only in real time"
     ],
     "impact": [
-      { "label": "Detection Accuracy", "value": "97%" },
-      { "label": "Navigation Improvement", "value": "60%" },
-      { "label": "Users Tested", "value": "15" }
+      { "label": "Hardware", "value": "CPU-only" },
+      { "label": "Classes", "value": "15" },
+      { "label": "Alerts", "value": "Offline" }
     ]
   }
 ]
