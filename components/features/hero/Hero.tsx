@@ -153,7 +153,7 @@ export function Hero() {
               className="mb-2"
             >
               <a
-                href="/resume.pdf"
+                href="/resume"
                 download="Mohammad_Faiz_Khan_Resume.pdf"
                 className="group inline-flex items-center gap-2 text-primary text-sm sm:text-base md:text-lg font-mono bg-primary/10 px-4 py-2 rounded-lg hover:bg-primary/20 hover:shadow-glow-md hover:scale-105 transition-all duration-300"
               >

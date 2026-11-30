@@ -18,7 +18,36 @@
  *               would quietly reshuffle the site on every deploy.
  */
 
-import { boolean, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+import {
+  boolean,
+  customType,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core'
+
+/** Postgres bytea <-> Node Buffer. Drizzle has no built-in bytea column. */
+const bytea = customType<{ data: Buffer; driverData: Buffer | string }>({
+  dataType() {
+    return 'bytea'
+  },
+  // Sent as Postgres's hex text form, which every driver passes through
+  // untouched — rather than trusting each driver to serialise a Buffer.
+  toDriver(value) {
+    return `\\x${value.toString('hex')}`
+  },
+  fromDriver(value) {
+    // The Neon HTTP driver returns bytea as a '\x…' hex string.
+    if (typeof value === 'string') {
+      return Buffer.from(value.startsWith('\\x') ? value.slice(2) : value, 'hex')
+    }
+    return value
+  },
+})
 
 /** Shared audit columns. */
 const timestamps = {
@@ -110,6 +139,33 @@ export const timelineItems = pgTable(
     index('timeline_type_idx').on(table.type),
   ]
 )
+
+// ============================================================================
+// Resume — versioned PDF uploads
+// ============================================================================
+// Stored in Postgres rather than on disk because Vercel's filesystem is
+// read-only at runtime: an upload cannot replace public/resume.pdf. A resume is
+// ~130KB, comfortably small for a bytea column.
+//
+// Every upload is a new row. The newest is what visitors download; older rows
+// are kept (pruned to the last few) so a bad upload can be rolled back from the
+// admin instead of being unrecoverable.
+
+export const resumes = pgTable(
+  'resumes',
+  {
+    id: serial('id').primaryKey(),
+    filename: text('filename').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    data: bytea('data').notNull(),
+    /** GitHub login of whoever uploaded it — the audit trail. */
+    uploadedBy: text('uploaded_by').notNull(),
+    uploadedAt: timestamp('uploaded_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('resumes_uploaded_at_idx').on(table.uploadedAt)]
+)
+
+export type ResumeRow = typeof resumes.$inferSelect
 
 export type ProjectRow = typeof projects.$inferSelect
 export type SkillCategoryRow = typeof skillCategories.$inferSelect
