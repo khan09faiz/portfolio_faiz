@@ -1,10 +1,10 @@
 /**
  * Dojo leaderboard API (public).
  *
- *   GET  /api/dojo              → top 10 (name, score, level, date — nothing private)
+ *   GET  /api/dojo              → { top, today }: all-time and today's top 10
  *   POST /api/dojo  {action:"start"}                       → { ticket }
  *   POST /api/dojo  {action:"submit", ticket, score, level,
- *                    name, role?}                          → { rank, top }
+ *                    name, role?}         → { rank, todayRank, top, today }
  *
  * Role is stored for the site owner only and is never returned by this
  * endpoint. See lib/dojo.ts for the moderation and anti-cheat rules.
@@ -22,12 +22,15 @@ import {
   MIN_RUN_MS,
   rankOf,
   readTicket,
+  startOfTodayUtc,
   recentSubmissions,
   topScores,
 } from '@/lib/dojo'
 import { isDatabaseConfigured } from '@/lib/db/client'
 
 export const dynamic = 'force-dynamic'
+// Always read the database live — never the 5-minute cache in lib/db/client.ts.
+export const fetchCache = 'force-no-store'
 
 const json = (body: unknown, status = 200) =>
   NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -37,12 +40,13 @@ function clientIp(req: Request) {
 }
 
 export async function GET() {
-  if (!isDatabaseConfigured()) return json({ top: [], enabled: false })
+  if (!isDatabaseConfigured()) return json({ top: [], today: [], enabled: false })
   try {
-    return json({ top: await topScores(10), enabled: true })
+    const [top, today] = await Promise.all([topScores(10), topScores(10, startOfTodayUtc())])
+    return json({ top, today, enabled: true })
   } catch (error) {
     console.error('[dojo] leaderboard read failed:', error)
-    return json({ top: [], enabled: false })
+    return json({ top: [], today: [], enabled: false })
   }
 }
 
@@ -105,6 +109,7 @@ export async function POST(req: Request) {
     return json({ error: 'Could not save the score.' }, 500)
   }
 
-  const [rank, top] = await Promise.all([rankOf(score), topScores(10)])
-  return json({ rank, top })
+  const since = startOfTodayUtc()
+  const [rank, todayRank, top, today] = await Promise.all([rankOf(score), rankOf(score, since), topScores(10), topScores(10, since)])
+  return json({ rank, todayRank, top, today })
 }

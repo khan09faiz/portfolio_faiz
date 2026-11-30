@@ -128,9 +128,12 @@ export function readTicket(ticket: unknown): { start: number; nonce: string } | 
   return { start: t, nonce }
 }
 
-/** Generous upper bound on a legitimate score for a run of `seconds`. */
+/**
+ * Generous upper bound on a legitimate score for a run of `seconds`.
+ * Covers combo ×3, fever ×2, golden bugs and up to 3 mission bonuses (+10 each).
+ */
 export function maxPlausibleScore(seconds: number) {
-  return Math.floor(seconds * 4 + 15)
+  return Math.floor(seconds * 10 + 60)
 }
 
 export const MAX_RUN_MS = 30 * 60 * 1000
@@ -150,23 +153,35 @@ export interface PublicScore {
   createdAt: string
 }
 
-export async function topScores(limit = 10): Promise<PublicScore[]> {
+/** Midnight UTC today — the daily board resets then. */
+export function startOfTodayUtc() {
+  const d = new Date()
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))
+}
+
+/**
+ * Top scores, all-time or since a moment (the daily board).
+ * `level` holds the peak speed reached ×10 (e.g. 21 = ×2.1).
+ */
+export async function topScores(limit = 10, since?: Date): Promise<PublicScore[]> {
   const db = getDb()
   if (!db) return []
   // PUBLIC columns only — role, linkedin and ip_hash are never selected here.
-  const rows = await db
+  const q = db
     .select({ name: dojoScores.name, score: dojoScores.score, level: dojoScores.level, createdAt: dojoScores.createdAt })
     .from(dojoScores)
+  const rows = await (since ? q.where(gt(dojoScores.createdAt, since)) : q)
     .orderBy(desc(dojoScores.score), dojoScores.createdAt)
     .limit(limit)
   return rows.map((r, i) => ({ rank: i + 1, name: r.name, score: r.score, level: r.level, createdAt: r.createdAt.toISOString() }))
 }
 
 /** 1-based rank a score would have (ties share the better rank). */
-export async function rankOf(score: number) {
+export async function rankOf(score: number, since?: Date) {
   const db = getDb()
   if (!db) return null
-  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(dojoScores).where(gt(dojoScores.score, score))
+  const cond = since ? and(gt(dojoScores.score, score), gt(dojoScores.createdAt, since)) : gt(dojoScores.score, score)
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(dojoScores).where(cond)
   return Number(n) + 1
 }
 

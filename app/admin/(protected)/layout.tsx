@@ -24,6 +24,10 @@ import { redirect } from 'next/navigation'
 import { auth, signOut } from '@/auth'
 import { LogOut, LayoutDashboard, FolderGit2, GraduationCap, Sparkles, FileText, Swords } from 'lucide-react'
 
+// The admin must always see the live database, never the public 5-minute cache.
+export const dynamic = 'force-dynamic'
+export const fetchCache = 'force-no-store'
+
 export const metadata = {
   title: { default: 'Admin', template: '%s · Admin' },
   robots: { index: false, follow: false, nocache: true },

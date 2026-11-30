@@ -34,6 +34,7 @@ import { SITE_CONFIG } from '@/lib/constants'
 import { getHomeContent } from '@/lib/content'
 import { getPublicResumeRoles } from '@/lib/resume'
 import { ResumePicker } from '@/components/walkthrough/ResumePicker'
+import { PlayLauncher } from '@/components/walkthrough/PlayLauncher'
 import type { ReactNode } from 'react'
 
 /**
@@ -69,6 +70,7 @@ export default async function Home() {
       <LanternMode />
       <SealPassport />
       <ResumePicker roles={resumeRoles} />
+      <PlayLauncher />
 
       <main className="relative min-h-screen overflow-x-clip pt-16">
         <Hero projects={projects} timeline={timeline} skills={skills} />
@@ -104,7 +106,7 @@ export default async function Home() {
         <InkDivider label="06" flip />
 
         <Section>
-          <DojoSection />
+          <DojoSection projects={projects} />
         </Section>
 
         <InkDivider label="07" />
