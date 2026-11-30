@@ -1,47 +1,54 @@
-import { getContentSource, getSkills } from '@/lib/content'
-import { ContentTable } from '../_components/ContentTable'
+import Link from 'next/link'
+import { Plus } from 'lucide-react'
+import { getContentSource } from '@/lib/content'
+import { listSkills } from '@/lib/admin/content'
+import { btnPrimary, NoDatabase, Notice, PageHead, RowActions, Status } from '../_components/ui'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Skills' }
 
-export default async function AdminSkills() {
-  const skills = await getSkills()
-  const editable = getContentSource() === 'database'
+export default async function AdminSkills({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string; deleted?: string; error?: string }>
+}) {
+  const sp = await searchParams
+  if (getContentSource() !== 'database') return <NoDatabase />
+  const rows = await listSkills()
 
   return (
-    <ContentTable
-      title="Skill categories"
-      description="Drives the 3D skills globe and its legend."
-      count={skills.length}
-      headers={['Category', 'Colour', 'Proficiency', 'Skills']}
-      editable={editable}
-    >
-      {skills.map((s) => (
-        <tr key={s.category} className="align-top">
-          <td className="px-4 py-3 font-medium">{s.category}</td>
-          <td className="px-4 py-3">
-            <span className="flex items-center gap-2 font-mono text-xs text-muted">
-              <span
-                className="inline-block h-3.5 w-3.5 rounded-sm border border-accent/40"
-                style={{ backgroundColor: s.color }}
-              />
-              {s.color}
-            </span>
-          </td>
-          <td className="px-4 py-3">
-            <div className="flex items-center gap-2">
-              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-sumi/10">
-                <div
-                  className="h-full rounded-full bg-crimson"
-                  style={{ width: `${s.proficiency}%` }}
-                />
+    <div>
+      <PageHead
+        title="Skills"
+        description="Groups in the Skill Constellation. Each group becomes a ring; each skill a star. Threads appear automatically between skills used together in a project or role."
+        count={rows.length}
+        action={
+          <Link href="/admin/skills/new" className={btnPrimary}>
+            <Plus className="h-4 w-4" /> Add group
+          </Link>
+        }
+      />
+      <Notice {...sp} />
+
+      <ul className="divide-y divide-sumi/10 overflow-hidden rounded-xl border border-sumi/10 bg-card">
+        {rows.map((s, i) => (
+          <li key={s.id} className={`flex flex-wrap items-center gap-4 px-4 py-3 ${s.published ? '' : 'opacity-60'}`}>
+            <span className="h-4 w-4 flex-none rounded-full" style={{ background: s.color }} />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <Link href={`/admin/skills/${s.id}`} className="font-semibold hover:text-crimson">
+                  {s.category}
+                </Link>
+                <Status published={s.published} />
+                <span className="font-mono text-xs text-muted">{s.skills.length} skills</span>
               </div>
-              <span className="font-mono text-xs text-muted">{s.proficiency}</span>
+              <p className="mt-0.5 line-clamp-1 text-xs text-muted">{s.skills.join(', ')}</p>
             </div>
-          </td>
-          <td className="px-4 py-3 text-xs text-muted">{s.skills.join(', ')}</td>
-        </tr>
-      ))}
-    </ContentTable>
+            <RowActions kind="skills" id={s.id} name={s.category} published={s.published} first={i === 0} last={i === rows.length - 1} />
+          </li>
+        ))}
+        {rows.length === 0 && <li className="px-4 py-10 text-center text-sm text-muted">No skill groups yet.</li>}
+      </ul>
+    </div>
   )
 }

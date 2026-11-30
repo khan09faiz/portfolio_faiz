@@ -28,6 +28,7 @@ import {
   Swords,
 } from 'lucide-react'
 import { toggleLantern } from './LanternMode'
+import { openResumes } from './ResumePicker'
 import type { Project } from '@/lib/types'
 import { SITE_CONFIG } from '@/lib/constants'
 import { scrollToId } from '@/lib/scroll'
@@ -110,12 +111,7 @@ export function CommandPalette({ projects }: { projects: Project[] }) {
         label: 'Download resume',
         hint: 'PDF',
         icon: <Download className="h-4 w-4" />,
-        run: () => {
-          const a = document.createElement('a')
-          a.href = '/resume'
-          a.download = 'Mohammad_Faiz_Khan_Resume.pdf'
-          a.click()
-        },
+        run: () => openResumes(),
       },
       {
         id: 'email',

@@ -1,29 +1,36 @@
 'use server'
 
 /**
- * Resume mutations. The ONLY code paths that can change the public resume.
+ * Resume mutations — the ONLY code paths that can change a public resume or
+ * the list of roles.
  *
  * Each one starts with requireAdmin(): a server action is a plain POST
  * endpoint, reachable without ever loading the admin page, so the page-level
  * gates in proxy.ts and the layout do not protect it.
  *
- * Outcomes are reported via a redirect with ?status= rather than thrown, so
- * the page can show a clear message without any client-side JavaScript.
+ * Outcomes are reported via a redirect with ?status= (and #role-<slug> so the
+ * page lands on the role you were working on) rather than thrown, so the page
+ * can show a clear message without any client-side JavaScript.
  */
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireAdmin, UnauthorizedError } from '@/lib/auth/requireAdmin'
-import { clearResumes, restoreResume, RESUME_MAX_BYTES, saveResume } from '@/lib/resume'
+import {
+  clearResumes,
+  createRole,
+  deleteRole,
+  GENERAL_ROLE,
+  getRole,
+  moveRole,
+  restoreResume,
+  RESUME_MAX_BYTES,
+  saveResume,
+  setRolePublished,
+  updateRole,
+} from '@/lib/resume'
 
 const PAGE = '/admin/resume'
-
-function done(status: string): never {
-  // /resume serves the file; revalidate it so the new version is live at once.
-  revalidatePath('/resume')
-  revalidatePath(PAGE)
-  redirect(`${PAGE}?status=${status}`)
-}
 
 async function guard(): Promise<string> {
   try {
@@ -34,53 +41,135 @@ async function guard(): Promise<string> {
   }
 }
 
+function go(status: string, role?: string): never {
+  redirect(`${PAGE}?status=${status}${role ? `#role-${role}` : ''}`)
+}
+
+function refresh(role?: string) {
+  revalidatePath('/resume')
+  if (role && role !== GENERAL_ROLE) revalidatePath(`/resume/${role}`)
+  // The home page bakes in which roles exist (the picker), so rebuild it.
+  revalidatePath('/')
+  revalidatePath(PAGE)
+  revalidatePath('/admin')
+}
+
+/** 'general' or an existing role slug; anything else is rejected. */
+async function roleFrom(formData: FormData): Promise<string> {
+  const role = String(formData.get('role') ?? GENERAL_ROLE)
+  if (role === GENERAL_ROLE) return role
+  if (!/^[a-z0-9-]{1,40}$/.test(role) || !(await getRole(role))) go('error')
+  return role
+}
+
+// ---------------------------------------------------------------- files
+
 export async function uploadResumeAction(formData: FormData) {
   const login = await guard()
+  const role = await roleFrom(formData)
 
   const file = formData.get('file')
-  if (!(file instanceof File) || file.size === 0) redirect(`${PAGE}?status=empty`)
-  if (file.size > RESUME_MAX_BYTES) redirect(`${PAGE}?status=too-large`)
+  if (!(file instanceof File) || file.size === 0) go('empty', role)
+  if (file.size > RESUME_MAX_BYTES) go('too-large', role)
 
   const data = Buffer.from(await file.arrayBuffer())
 
   // Check the bytes, not the browser-supplied MIME type or the extension —
   // both are trivially spoofed. Every PDF starts with "%PDF-".
-  if (data.subarray(0, 5).toString('latin1') !== '%PDF-') redirect(`${PAGE}?status=not-pdf`)
+  if (data.subarray(0, 5).toString('latin1') !== '%PDF-') go('not-pdf', role)
 
-  // Keep a sane filename for the audit trail; the download name is fixed
-  // server-side, so this is never used to build a path or header.
+  // Kept only for the audit trail; download names are fixed server-side.
   const filename = (file.name || 'resume.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120)
 
   try {
-    await saveResume({ filename, data, uploadedBy: login })
+    await saveResume({ role, filename, data, uploadedBy: login })
   } catch (error) {
     console.error('[resume] upload failed:', error)
-    redirect(`${PAGE}?status=error`)
+    go('error', role)
   }
-  done('uploaded')
+  refresh(role)
+  go('uploaded', role)
 }
 
 export async function restoreResumeAction(formData: FormData) {
   const login = await guard()
   const id = Number(formData.get('id'))
-  if (!Number.isInteger(id) || id <= 0) redirect(`${PAGE}?status=error`)
-
+  const role = String(formData.get('role') ?? '')
+  if (!Number.isInteger(id) || id <= 0) go('error', role)
   try {
     await restoreResume(id, login)
   } catch (error) {
     console.error('[resume] restore failed:', error)
-    redirect(`${PAGE}?status=error`)
+    go('error', role)
   }
-  done('restored')
+  refresh(role)
+  go('restored', role)
 }
 
-export async function resetResumeAction() {
+export async function clearRoleResumesAction(formData: FormData) {
   await guard()
+  const role = await roleFrom(formData)
   try {
-    await clearResumes()
+    await clearResumes(role)
   } catch (error) {
-    console.error('[resume] reset failed:', error)
-    redirect(`${PAGE}?status=error`)
+    console.error('[resume] clear failed:', error)
+    go('error', role)
   }
-  done('reset')
+  refresh(role)
+  go('cleared', role)
+}
+
+// ---------------------------------------------------------------- roles
+
+const text = (fd: FormData, k: string, max: number) => String(fd.get(k) ?? '').trim().slice(0, max)
+
+export async function createRoleAction(formData: FormData) {
+  await guard()
+  const label = text(formData, 'label', 60)
+  const blurb = text(formData, 'blurb', 120)
+  if (!label) go('role-invalid')
+  let slug = ''
+  try {
+    slug = await createRole({ label, blurb })
+  } catch (error) {
+    console.error('[resume] create role failed:', error)
+    go('role-exists')
+  }
+  refresh(slug)
+  go('role-added', slug)
+}
+
+export async function updateRoleAction(formData: FormData) {
+  await guard()
+  const role = await roleFrom(formData)
+  const label = text(formData, 'label', 60)
+  if (!label || role === GENERAL_ROLE) go('role-invalid', role)
+  await updateRole(role, { label, blurb: text(formData, 'blurb', 120) })
+  refresh(role)
+  go('role-saved', role)
+}
+
+export async function toggleRoleAction(formData: FormData) {
+  await guard()
+  const role = await roleFrom(formData)
+  await setRolePublished(role, String(formData.get('published')) === 'true')
+  refresh(role)
+  go('role-saved', role)
+}
+
+export async function moveRoleAction(formData: FormData) {
+  await guard()
+  const role = await roleFrom(formData)
+  await moveRole(role, String(formData.get('direction')) === 'up' ? 'up' : 'down')
+  refresh(role)
+  go('role-saved', role)
+}
+
+export async function deleteRoleAction(formData: FormData) {
+  await guard()
+  const role = await roleFrom(formData)
+  if (role === GENERAL_ROLE) go('role-invalid')
+  await deleteRole(role)
+  refresh(role)
+  go('role-deleted')
 }

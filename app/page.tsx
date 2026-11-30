@@ -32,6 +32,8 @@ import { DojoSection } from '@/components/features/dojo/DojoSection'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SITE_CONFIG } from '@/lib/constants'
 import { getHomeContent } from '@/lib/content'
+import { getPublicResumeRoles } from '@/lib/resume'
+import { ResumePicker } from '@/components/walkthrough/ResumePicker'
 import type { ReactNode } from 'react'
 
 function Section({ children, ornament }: { children: ReactNode; ornament?: ReactNode }) {
@@ -48,7 +50,7 @@ function Section({ children, ornament }: { children: ReactNode; ornament?: React
 }
 
 export default async function Home() {
-  const { projects, skills, timeline } = await getHomeContent()
+  const [{ projects, skills, timeline }, resumeRoles] = await Promise.all([getHomeContent(), getPublicResumeRoles()])
 
   return (
     <>
@@ -59,6 +61,7 @@ export default async function Home() {
       <CommandPalette projects={projects} />
       <LanternMode />
       <SealPassport />
+      <ResumePicker roles={resumeRoles} />
 
       <main className="relative min-h-screen overflow-x-clip pt-16">
         <Hero projects={projects} timeline={timeline} skills={skills} />

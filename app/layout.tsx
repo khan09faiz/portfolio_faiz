@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { Header } from '@/components/layout/Header'
+import { PublicChrome } from '@/components/layout/PublicChrome'
 import { StructuredData } from '@/components/seo'
 import { Analytics } from '@vercel/analytics/react'
 import { AnimatedBackground } from '@/components/ui/AnimatedBackground'
@@ -91,17 +92,22 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    // suppressHydrationWarning: the inline INTRO_SCRIPT sets data-intro on
+    // <html> before React hydrates, which is intentional (it must run before
+    // first paint). This only silences attribute diffs on this one element.
+    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <head>
         {/* Must run before first paint so a repeat view never flashes the intro. */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
         <StructuredData />
       </head>
       <body className="min-h-screen bg-background font-sans">
-        <AnimatedBackground />
-        <BrushCursor />
-        <InkRipple />
-        <Header />
+        <PublicChrome>
+          <AnimatedBackground />
+          <BrushCursor />
+          <InkRipple />
+          <Header />
+        </PublicChrome>
         {children}
         <Analytics />
       </body>
