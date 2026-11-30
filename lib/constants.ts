@@ -93,7 +93,6 @@ export const NAV_ITEMS = [
   { label: 'Projects', href: '/#projects' },
   { label: 'Skills', href: '/#skills' },
   { label: 'Career', href: '/#timeline' },
-  { label: 'Ask', href: '/#ask' },
   { label: 'Dojo', href: '/#dojo' },
   { label: 'Contact', href: '/#contact' },
 ] as const

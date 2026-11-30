@@ -207,3 +207,21 @@ Contact.
   first reached (sessionStorage); all 8 → petal burst + resume CTA.
 - Fixed: section descriptions lost their spaces (trailing space inside an
   inline-block collapses) — the space now sits between word spans.
+
+## 2026-11-30 (late) — hero chat, CGPA removed, readable constellation, MERGED
+
+- CGPA removed everywhere (hero highlight → "8M+ records vectorized",
+  timeline, retrieval vocabulary, the unused CertificatesSection). Note:
+  public/resume.pdf itself still states CGPA — replace the PDF via
+  /admin/resume if that should go too.
+- "Ask my résumé" moved from its own chapter into the hero: a chat bar under
+  the samurai stage (features/hero/HeroChat.tsx). Focus/typing morphs the
+  samurai into an ink-spark avatar and the stage becomes the conversation.
+  Chapters are back to seven (Dojo 06, Connect 07).
+- Skill constellation: clusters laid out as outward-facing phyllotaxis discs,
+  solid label pills, discipline names below each disc, a guided tour that
+  flies cluster to cluster until the visitor interacts.
+- Lenis switched to lerp smoothing. Hero parallax is now relative to the stage
+  (absolute scrollY faded it out on phones before it was reached).
+- Merged feature/portfolio-refresh into main; production DB re-seeded from the
+  JSON, obsolete rows unpublished (published=false), not deleted.

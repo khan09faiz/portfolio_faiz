@@ -43,7 +43,7 @@ export function DojoSection() {
     <section id="dojo" className="section-padding">
       <div className="container max-w-5xl">
         <SectionHeader
-          chapter="07 · Dojo"
+          chapter="06 · Dojo"
           terminalPath="~/dojo"
           title="The Dojo"
           description="A breather before we talk. Forty-five seconds, one katana, too many bugs."

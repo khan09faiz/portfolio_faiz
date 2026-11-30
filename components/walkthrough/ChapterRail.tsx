@@ -18,7 +18,6 @@ export const CHAPTERS = [
   { id: 'skills', label: 'Skills' },
   { id: 'timeline', label: 'The Path' },
   { id: 'github', label: 'Code' },
-  { id: 'ask', label: 'Ask' },
   { id: 'dojo', label: 'Dojo' },
   { id: 'contact', label: 'Connect' },
 ] as const

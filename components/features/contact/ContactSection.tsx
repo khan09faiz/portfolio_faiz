@@ -114,7 +114,7 @@ export function ContactSection() {
         <div className="container max-w-5xl">
           {/* Header */}
           <SectionHeader
-            chapter="08 · Connect"
+            chapter="07 · Connect"
             terminalPath="~/contact"
             title="Let's Connect"
             description="Hiring for an AI / ML role, or have something worth building? I reply to every message."

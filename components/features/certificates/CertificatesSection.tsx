@@ -34,7 +34,6 @@ const education = {
   field: 'Computer Science Engineering',
   university: 'Manipal University Jaipur',
   graduation: '2026',
-  gpa: '8.5',
   logo: '🎓',
 }
 
@@ -95,10 +94,6 @@ export function CertificatesSection({ certificates }: CertificatesSectionProps) 
                   <div className="flex items-center gap-2">
                     <span className="text-muted-foreground">Expected Graduation:</span>
                     <span className="font-semibold text-foreground">{education.graduation}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground">GPA:</span>
-                    <span className="font-semibold text-sumi">{education.gpa}/10.0</span>
                   </div>
                 </div>
               </div>

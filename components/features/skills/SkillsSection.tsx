@@ -15,7 +15,7 @@
 
 import dynamic from 'next/dynamic'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Crosshair, RotateCcw } from 'lucide-react'
+import { Crosshair, Pause, Play, RotateCcw } from 'lucide-react'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { buildSkillGraph } from '@/lib/skills-graph'
 import { useReducedMotion } from '@/lib/hooks/useReducedMotion'
@@ -62,6 +62,28 @@ export function SkillsSection({ skills, projects, timeline }: SkillsSectionProps
   const [pinned, setPinned] = useState<string | null>(null)
   const [focus, setFocus] = useState<string | null>(null)
   const active = hovered ?? pinned
+
+  /*
+    Guided tour: while the view is on screen and nobody is interacting, the
+    camera visits one discipline at a time so its labels are readable, then
+    moves on. Any interaction (grab, hover, pin, picking a category) hands
+    control to the visitor; "Play tour" gives it back.
+  */
+  const [touring, setTouring] = useState(true)
+  useEffect(() => {
+    if (!touring || !visible || reducedMotion || active) return
+    const cats = graph.categories.map((c) => c.name)
+    const id = window.setInterval(() => {
+      setFocus((f) => cats[(cats.indexOf(f ?? '') + 1) % cats.length])
+    }, 4200)
+    // Start immediately rather than after the first interval.
+    const first = window.setTimeout(() => setFocus((f) => f ?? cats[0]), 600)
+    return () => {
+      window.clearInterval(id)
+      window.clearTimeout(first)
+    }
+  }, [touring, visible, reducedMotion, active, graph])
+  const takeControl = () => setTouring(false)
 
   useEffect(() => {
     const el = holderRef.current
@@ -118,14 +140,21 @@ export function SkillsSection({ skills, projects, timeline }: SkillsSectionProps
             ref={holderRef}
             className="relative h-[420px] overflow-hidden rounded-2xl border border-sumi/10 bg-paper-raised/60 sm:h-[520px]"
             style={{ touchAction: 'pan-y' }}
+            onPointerDown={takeControl}
           >
             {mounted && webgl ? (
               <SkillsConstellation
                 graph={graph}
                 active={active}
                 focusCategory={focus}
-                onHover={setHovered}
-                onSelect={(s) => setPinned((p) => (p === s ? null : s))}
+                onHover={(s) => {
+                  if (s) takeControl()
+                  setHovered(s)
+                }}
+                onSelect={(s) => {
+                  takeControl()
+                  setPinned((p) => (p === s ? null : s))
+                }}
                 running={visible}
                 reducedMotion={reducedMotion}
               />
@@ -140,9 +169,39 @@ export function SkillsSection({ skills, projects, timeline }: SkillsSectionProps
             <p className="pointer-events-none absolute bottom-3 left-4 font-mono text-[11px] text-muted">
               drag to orbit · hover a star · click to pin
             </p>
-            {(focus || pinned) && (
+
+            {/* Tour indicator / control */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                setPinned(null)
+                setTouring((t) => !t)
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+              className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-lg border border-sumi/15 bg-paper-raised/95 px-3 py-1.5 text-xs font-semibold text-sumi shadow-sm hover:border-vermillion hover:text-vermillion"
+            >
+              {touring ? (
+                <>
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-vermillion opacity-60" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-vermillion" />
+                  </span>
+                  Touring{focus ? ` · ${focus}` : ''}
+                  <Pause className="h-3 w-3" />
+                </>
+              ) : (
+                <>
+                  <Play className="h-3 w-3" />
+                  Play tour
+                </>
+              )}
+            </button>
+
+            {!touring && (focus || pinned) && (
               <button
                 type="button"
+                onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => {
                   setFocus(null)
                   setPinned(null)
@@ -197,7 +256,10 @@ export function SkillsSection({ skills, projects, timeline }: SkillsSectionProps
                   <li key={cat.name}>
                     <button
                       type="button"
-                      onClick={() => setFocus(on ? null : cat.name)}
+                      onClick={() => {
+                        takeControl()
+                        setFocus(on ? null : cat.name)
+                      }}
                       aria-pressed={on}
                       className={`w-full rounded-xl border p-3 text-left transition-all ${
                         on ? 'border-vermillion bg-vermillion/5' : 'border-sumi/10 bg-paper-raised hover:border-sumi/30'

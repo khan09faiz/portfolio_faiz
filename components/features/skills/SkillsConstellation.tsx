@@ -41,14 +41,24 @@ interface Props {
 interface Layout {
   hubs: Map<string, THREE.Vector3>
   stars: Map<string, THREE.Vector3>
+  /** Where each discipline's name is drawn (just below its disc). */
+  labels: Map<string, THREE.Vector3>
 }
 
-/** Hubs on a gently waved ring; stars on a small sphere around their hub. */
+/**
+ * Hubs on a gently waved ring. Each hub's skills lie on a flat sunflower
+ * (phyllotaxis) disc that FACES OUTWARD — so when the camera flies to a
+ * cluster and looks back through it, every star is spread across the view
+ * instead of stacking in depth, and their labels do not collide.
+ */
 function computeLayout(graph: SkillGraph): Layout {
   const hubs = new Map<string, THREE.Vector3>()
   const stars = new Map<string, THREE.Vector3>()
+  const labels = new Map<string, THREE.Vector3>()
   const n = graph.categories.length
-  const R = 3.7
+  const R = 4.2
+  const GOLDEN = Math.PI * (3 - Math.sqrt(5))
+  const up = new THREE.Vector3(0, 1, 0)
 
   graph.categories.forEach((cat, i) => {
     const a = (i / n) * Math.PI * 2 + Math.PI / 4
@@ -56,22 +66,26 @@ function computeLayout(graph: SkillGraph): Layout {
     hubs.set(cat.name, hub)
 
     const outward = hub.clone().setY(0).normalize()
-    const m = cat.skills.length
+    const tangent = new THREE.Vector3(-outward.z, 0, outward.x)
+    let maxR = 0
     cat.skills.forEach((skill, j) => {
-      // Fibonacci sphere, pushed slightly away from the centre so clusters
-      // do not bleed into one another.
-      const phi = Math.acos(1 - (2 * (j + 0.5)) / m)
-      const theta = Math.PI * (1 + Math.sqrt(5)) * j
-      const dir = new THREE.Vector3(
-        Math.cos(theta) * Math.sin(phi),
-        Math.cos(phi) * 0.8,
-        Math.sin(theta) * Math.sin(phi)
+      const r = 0.62 * Math.sqrt(j + 0.7)
+      const t = j * GOLDEN
+      maxR = Math.max(maxR, r)
+      stars.set(
+        skill,
+        hub
+          .clone()
+          .addScaledVector(tangent, Math.cos(t) * r * 1.15)
+          .addScaledVector(up, Math.sin(t) * r * 0.85)
+          .addScaledVector(outward, 0.3)
       )
-      stars.set(skill, hub.clone().addScaledVector(dir, 1.25).addScaledVector(outward, 0.35))
     })
-  })
+    // Discipline name sits just below its disc, never on top of a star.
+    labels.set(cat.name, hub.clone().addScaledVector(up, -(maxR * 0.85 + 0.55)).addScaledVector(outward, 0.3))
+ })
 
-  return { hubs, stars }
+  return { hubs, stars, labels }
 }
 
 function segmentsGeometry(pairs: Array<[THREE.Vector3, THREE.Vector3]>) {
@@ -152,8 +166,16 @@ function CameraRig({
     const k = 1 - Math.pow(0.02, delta)
     if (focus && group.current) {
       goal.copy(focus).applyMatrix4(group.current.matrixWorld)
-      camGoal.copy(goal).setY(goal.y + 1.2).multiplyScalar(aspect < 1 ? 2.6 : 1.9)
-      if (camGoal.length() < 5) camGoal.setLength(5)
+      // Stand a fixed distance OUTSIDE the cluster, looking back through it:
+      // close enough that its labels are the readable ones, far enough that
+      // the whole cluster (and its labels) stays in frame.
+      const standOff = aspect < 1 ? 9 : 6.8
+      camGoal
+        .copy(goal)
+        .setY(0)
+        .normalize()
+        .multiplyScalar(goal.length() + standOff)
+        .setY(goal.y + 2.4)
     } else {
       goal.set(0, 0, 0)
       camGoal.copy(camera.position).setLength(overview)
@@ -249,10 +271,19 @@ function Scene({ graph, active, focusCategory, onHover, onSelect, reducedMotion 
                 <sphereGeometry args={[0.13, 16, 16]} />
                 <meshBasicMaterial color={cat.color} transparent opacity={dim ? 0.3 : 1} />
               </mesh>
+            </group>
+          )
+        })}
+
+        {/* Discipline names, drawn just below each disc */}
+        {graph.categories.map((cat) => {
+          const dim = focusCategory && focusCategory !== cat.name
+          return (
+            <group key={`label-${cat.name}`} position={layout.labels.get(cat.name)!}>
               <Html center distanceFactor={9} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
                 <span
-                  className="mt-10 block whitespace-nowrap rounded-md px-2 py-0.5 text-[13px] font-bold text-paper shadow"
-                  style={{ background: cat.color, opacity: dim ? 0.35 : 1 }}
+                  className="block whitespace-nowrap rounded-md px-2.5 py-1 text-[14px] font-bold text-paper shadow-md transition-opacity duration-300"
+                  style={{ background: cat.color, opacity: dim ? 0.3 : 1 }}
                 >
                   {cat.name}
                 </span>
@@ -268,7 +299,7 @@ function Scene({ graph, active, focusCategory, onHover, onSelect, reducedMotion 
           const faded =
             (active && !isActive && !isRelated) ||
             (focusCategory && focusCategory !== node.category && !isActive)
-          const r = 0.06 + Math.min(node.usedIn.length, 5) * 0.018
+          const r = 0.075 + Math.min(node.usedIn.length, 5) * 0.022
           // Labels on demand: only well-used skills by default, everything in a
           // focused cluster, and the hovered star plus its neighbours.
           const showLabel =
@@ -312,14 +343,22 @@ function Scene({ graph, active, focusCategory, onHover, onSelect, reducedMotion 
                 zIndexRange={[20, 0]}
                 style={{ pointerEvents: 'none' }}
               >
+                {/* A solid paper pill, not bare text: legible over threads and
+                    stars, and its border carries the category colour. */}
                 <span
-                  className="mt-7 block whitespace-nowrap font-mono text-[11px] font-semibold transition-opacity duration-200"
+                  className="mt-8 block whitespace-nowrap rounded-full border px-2 py-0.5 text-[12px] font-semibold shadow-sm transition-all duration-300"
                   style={{
-                    color: isActive ? VERMILLION : SUMI,
-                    opacity: !showLabel ? 0 : faded ? 0.15 : isActive || isRelated ? 1 : 0.7,
+                    color: isActive ? '#FDFCFA' : SUMI,
+                    background: isActive ? VERMILLION : 'rgba(253,252,250,0.94)',
+                    borderColor: isActive ? VERMILLION : node.color,
+                    opacity: !showLabel ? 0 : faded ? 0.12 : 1,
+                    transform: `scale(${isActive ? 1.15 : 1})`,
                   }}
                 >
                   {node.id}
+                  {isActive && node.usedIn.length > 0 && (
+                    <span className="ml-1 font-mono text-[10px] opacity-80">×{node.usedIn.length}</span>
+                  )}
                 </span>
               </Html>
             </group>

@@ -13,12 +13,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowDown, Download, Mail } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants'
 import { SwordSlash } from '@/components/ui/SwordSlash'
-import { Samurai } from '@/components/ui/sumie/SumieArt'
-import { useTilt } from '@/lib/hooks/useTilt'
+import { HeroChat } from './HeroChat'
+import type { Project, SkillCategory, TimelineItem } from '@/lib/types'
 import { useMagnetic } from '@/lib/hooks/useMagnetic'
 import { scrollToId } from '@/lib/scroll'
 
@@ -28,7 +28,7 @@ const HIGHLIGHTS = [
   { value: '3', label: 'Internships', detail: 'Accenture · ONGC · Tenet', href: '#timeline' },
   { value: '1', label: 'Published patent', detail: 'App. 202611004448 A', href: '#timeline' },
   { value: '7', label: 'Shipped projects', detail: 'LLM · RL · CV · agents', href: '#projects' },
-  { value: '8.0', label: 'CGPA', detail: 'B.Tech CSE (AI & ML)', href: '#timeline' },
+  { value: '8M+', label: 'Records vectorized', detail: 'Semantic search at ONGC', href: '#timeline' },
 ] as const
 
 const scrollTo = (hash: string) => scrollToId(hash)
@@ -70,101 +70,15 @@ function Magnetic({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** The tilting sumi-e stage on the right. */
-function Diorama() {
-  const stage = useTilt<HTMLDivElement>({ max: 10, lift: 0 })
-  // Scroll parallax: the stage drifts up, turns and fades as you leave the
-  // prologue, so the very first scroll feels like moving through a scene.
-  const { scrollY } = useScroll()
-  const y = useTransform(scrollY, [0, 700], [0, -120])
-  const rotate = useTransform(scrollY, [0, 700], [0, -6])
-  const opacity = useTransform(scrollY, [250, 750], [1, 0])
-
-  return (
-    <motion.div
-      style={{ y, rotate, opacity }}
-      className="relative mx-auto aspect-[4/5] w-full max-w-[26rem] [perspective:1100px]"
-    >
-      <div
-        ref={stage}
-        className="relative h-full w-full rounded-[2rem] border border-sumi/10 bg-paper-raised/70 shadow-[0_30px_60px_-30px_rgb(var(--sumi)/0.35)] [transform-style:preserve-3d]"
-      >
-        {/* Glare that follows the pointer */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[2rem]"
-          style={{
-            background:
-              'radial-gradient(circle at var(--tilt-x,50%) var(--tilt-y,30%), rgb(255 255 255 / 0.22), transparent 45%)',
-            transform: 'translateZ(100px)',
-          }}
-        />
-
-        {/* Layer 1 — hinomaru, deepest */}
-        <div
-          aria-hidden="true"
-          className="absolute left-1/2 top-[12%] aspect-square h-[58%] rounded-full bg-vermillion/90"
-          style={{ transform: 'translateX(-50%) translateZ(2px)' }}
-        />
-
-        {/* Layer 2 — mountain wash */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 400 120"
-          className="absolute inset-x-0 bottom-[14%] w-full text-sumi/15"
-          style={{ transform: 'translateZ(18px)' }}
-        >
-          <path d="M0 120 L70 50 L120 85 L190 20 L260 80 L320 45 L400 110 L400 120 Z" fill="currentColor" />
-        </svg>
-
-        {/* Layer 3 — the samurai */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-[6%] flex justify-center text-sumi"
-          style={{ transform: 'translateZ(50px)' }}
-        >
-          <Samurai className="h-[72%] max-h-[22rem] w-auto" showSun={false} roughness={2} />
-        </div>
-
-        {/* Layer 4 — hanko seal, nearest */}
-        <div
-          aria-hidden="true"
-          className="hanko-seal absolute right-[9%] top-[8%] h-14 w-14 font-mono text-lg font-black"
-          style={{ transform: 'translateZ(80px)' }}
-        >
-          FK
-        </div>
-
-        {/* Focus tags floating at different depths */}
-        {[
-          { text: 'RAG', cls: 'left-[7%] top-[22%]', z: 70 },
-          { text: 'PPO', cls: 'right-[6%] top-[46%]', z: 55 },
-          { text: 'YOLO', cls: 'left-[5%] bottom-[30%]', z: 90 },
-          { text: 'LoRA', cls: 'right-[12%] bottom-[16%]', z: 65 },
-        ].map((tag) => (
-          <span
-            key={tag.text}
-            aria-hidden="true"
-            className={`absolute ${tag.cls} rounded-full border border-sumi/15 bg-paper-raised px-3 py-1 font-mono text-xs font-semibold text-sumi shadow-sm`}
-            style={{ transform: `translateZ(${tag.z}px)` }}
-          >
-            {tag.text}
-          </span>
-        ))}
-
-        <p
-          aria-hidden="true"
-          className="absolute bottom-4 left-0 right-0 text-center font-mono text-[10px] uppercase tracking-[0.3em] text-muted"
-          style={{ transform: 'translateZ(30px)' }}
-        >
-          move your cursor
-        </p>
-      </div>
-    </motion.div>
-  )
-}
-
-export function Hero() {
+export function Hero({
+  projects,
+  timeline,
+  skills,
+}: {
+  projects: Project[]
+  timeline: TimelineItem[]
+  skills: SkillCategory[]
+}) {
   const [focus, setFocus] = useState(0)
 
   useEffect(() => {
@@ -265,10 +179,8 @@ export function Hero() {
             </dl>
           </div>
 
-          {/* Right — the 3D diorama */}
-          <div className="hidden sm:block">
-            <Diorama />
-          </div>
+          {/* Right — the samurai stage that turns into a résumé assistant */}
+          <HeroChat projects={projects} timeline={timeline} skills={skills} />
         </div>
       </div>
     </section>
