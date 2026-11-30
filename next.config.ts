@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
 
   /* Experimental Features */
   experimental: {
+    // Server actions default to a 1MB request body, which rejects most resume
+    // PDFs. Matches RESUME_MAX_BYTES (5MB) in lib/resume.ts plus form overhead.
+    serverActions: {
+      bodySizeLimit: '6mb',
+    },
     optimizePackageImports: [
       'lucide-react',
       'react-icons',

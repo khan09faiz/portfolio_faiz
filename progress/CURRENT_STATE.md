@@ -103,3 +103,21 @@ Product:
 - One documented eslint suppression in InteractiveCat (window.innerHeight is
   unavailable during SSR; the idiomatic fix restarts its rAF loop every render).
 - 25 lint warnings, all no-unused-vars. Zero errors.
+
+## 2026-11-30 — owner-only resume editor (branch feature/resume-editor)
+
+- /admin/resume: upload a new PDF, see version history (last 5 kept), restore
+  any version, or clear back to the bundled public/resume.pdf.
+- Stored in Postgres (`resumes`, bytea) because Vercel's filesystem is read-only
+  at runtime. Migration drizzle/0001 applied to Neon.
+- GET /resume serves the newest upload, or 307s to /resume.pdf when there is
+  none / no DB / DB down. The hero "Download Resume" button now points at it.
+- Every mutation calls lib/auth/requireAdmin.ts, which re-checks the GitHub
+  login against ADMIN_GITHUB_LOGIN. Server actions are plain POSTs that bypass
+  proxy.ts, so the page-level gate alone does not protect them.
+- Uploads are validated by magic bytes (%PDF-), not MIME type or extension.
+- Verified: stranger GET and POST both 307 to sign-in with zero rows written;
+  DB-served PDF is sha256-identical to the original; fallback works.
+- NOT verified: the signed-in upload form itself — production has no
+  AUTH_GITHUB_* yet, so nobody (including the owner) can sign in. That is the
+  gate failing closed, as intended, until OAuth is configured.
