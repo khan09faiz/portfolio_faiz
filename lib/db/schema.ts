@@ -195,6 +195,37 @@ export const resumeRoles = pgTable('resume_roles', {
 
 export type ResumeRoleRow = typeof resumeRoles.$inferSelect
 
+// ============================================================================
+// Dojo leaderboard — Bug Slayer scores
+// ============================================================================
+// PUBLIC: name, score, level, created_at. PRIVATE (admin only): role,
+// linkedin, ip_hash. The public API never selects the private columns.
+
+export const dojoScores = pgTable(
+  'dojo_scores',
+  {
+    id: serial('id').primaryKey(),
+    name: text('name').notNull(),
+    score: integer('score').notNull(),
+    level: integer('level').notNull(),
+    /** Optional, admin-only: what the player does ("Recruiter at X"). */
+    role: text('role'),
+    /** Optional, admin-only: normalised https://www.linkedin.com/in/<handle>. */
+    linkedin: text('linkedin'),
+    /** One-time game ticket id — a run can be submitted once. */
+    nonce: text('nonce').notNull().unique(),
+    /** Keyed hash of the client IP, for rate limiting only. Never the raw IP. */
+    ipHash: text('ip_hash').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('dojo_scores_score_idx').on(table.score),
+    index('dojo_scores_ip_created_idx').on(table.ipHash, table.createdAt),
+  ]
+)
+
+export type DojoScoreRow = typeof dojoScores.$inferSelect
+
 export type ProjectRow = typeof projects.$inferSelect
 export type SkillCategoryRow = typeof skillCategories.$inferSelect
 export type TimelineItemRow = typeof timelineItems.$inferSelect

@@ -68,8 +68,11 @@ export function SkillsSection({ skills, projects, timeline }: SkillsSectionProps
     camera visits one discipline at a time so its labels are readable, then
     moves on. Any interaction (grab, hover, pin, picking a category) hands
     control to the visitor; "Play tour" gives it back.
+
+    Starts OFF: the constellation always opens in the reset (overview) view,
+    and the tour runs only when the visitor presses "Play tour".
   */
-  const [touring, setTouring] = useState(true)
+  const [touring, setTouring] = useState(false)
   useEffect(() => {
     if (!touring || !visible || reducedMotion || active) return
     const cats = graph.categories.map((c) => c.name)

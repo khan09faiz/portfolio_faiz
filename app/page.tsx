@@ -36,6 +36,13 @@ import { getPublicResumeRoles } from '@/lib/resume'
 import { ResumePicker } from '@/components/walkthrough/ResumePicker'
 import type { ReactNode } from 'react'
 
+/**
+ * Static, regenerated in the background at most every 5 minutes (ISR) —
+ * matches DB_CACHE_SECONDS in lib/db/client.ts. Admin edits revalidate "/"
+ * immediately, so this only bounds changes made outside the admin.
+ */
+export const revalidate = 300
+
 function Section({ children, ornament }: { children: ReactNode; ornament?: ReactNode }) {
   return (
     <InkReveal>

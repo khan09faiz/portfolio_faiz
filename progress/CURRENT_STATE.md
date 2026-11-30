@@ -248,3 +248,26 @@ Contact.
 - Tested locally against the real DB with a TEMPORARY auth bypass (never
   committed, removed afterwards; only throwaway rows were written and then
   deleted). Strangers still get 307 → sign-in on every /admin route and POST.
+
+## 2026-12-01 — Dojo leaderboard, harder game, constellation reset view (branch feature/dojo-leaderboard)
+
+- Constellation always opens in the reset (overview) view; the guided tour
+  runs only on "Play tour".
+- Bug Slayer: endless, level up every 10 points (faster arcs, more bugs at
+  once, smaller targets, more PROD DB decoys); power-ups ☕ +1 life (max 7),
+  golden bug +5, ⚡ hotfix slow-mo; combos ×2/×3; badges at 25/60/120.
+- Leaderboard: dojo_scores (migration 0003, applied). Public GET /api/dojo
+  returns name/score/level/date only; role is private (admin → Dojo). LinkedIn
+  is NOT collected — a "Connect with Faiz on LinkedIn" button opens the
+  profile (LinkedIn has no API for sending a request on a visitor's behalf).
+- Names moderated server-side: charset/length, no links/emails, `obscenity`
+  on the raw AND squashed form (catches "F u c k", "f.u.c.k", "fuuuck",
+  leetspeak) plus a Hinglish blocklist; short codes (bc/mc/…) only as whole
+  words so "Marc"/"Abc Corp" pass.
+- Anti-cheat: HMAC-signed one-time ticket per run (key derived from
+  AUTH_SECRET), min 4 s / max 30 min, score ≤ 4/s + 15, 8 submissions/hour per
+  hashed IP, unique nonce stops replays.
+- FIXED a real staleness bug: Next cached Neon's HTTP responses in its Data
+  Cache during static builds and reused them across builds (local build showed
+  old skills). DB fetches now carry next.revalidate=300 (tag 'db') and "/" has
+  revalidate=300 — admin edits are still instant via revalidatePath.

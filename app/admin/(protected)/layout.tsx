@@ -22,7 +22,7 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { auth, signOut } from '@/auth'
-import { LogOut, LayoutDashboard, FolderGit2, GraduationCap, Sparkles, FileText } from 'lucide-react'
+import { LogOut, LayoutDashboard, FolderGit2, GraduationCap, Sparkles, FileText, Swords } from 'lucide-react'
 
 export const metadata = {
   title: { default: 'Admin', template: '%s · Admin' },
@@ -35,6 +35,7 @@ const NAV = [
   { href: '/admin/projects', label: 'Projects', icon: FolderGit2 },
   { href: '/admin/timeline', label: 'Experience', icon: GraduationCap },
   { href: '/admin/skills', label: 'Skills', icon: Sparkles },
+  { href: '/admin/dojo', label: 'Dojo', icon: Swords },
 ]
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
