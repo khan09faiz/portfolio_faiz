@@ -34,7 +34,6 @@ const education = {
   field: 'Computer Science Engineering',
   university: 'Manipal University Jaipur',
   graduation: '2026',
-  gpa: '8.5',
   logo: '🎓',
 }
 
@@ -71,7 +70,7 @@ export function CertificatesSection({ certificates }: CertificatesSectionProps) 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
-          viewport={{ once: false, margin: "-100px" }}
+          viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="mb-12"
         >
@@ -96,10 +95,6 @@ export function CertificatesSection({ certificates }: CertificatesSectionProps) 
                     <span className="text-muted-foreground">Expected Graduation:</span>
                     <span className="font-semibold text-foreground">{education.graduation}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground">GPA:</span>
-                    <span className="font-semibold text-sumi">{education.gpa}/10.0</span>
-                  </div>
                 </div>
               </div>
             </div>
@@ -121,7 +116,7 @@ export function CertificatesSection({ certificates }: CertificatesSectionProps) 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              viewport={{ once: false, margin: "-50px" }}
+              viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.4, ease: "easeOut" }}
             >
               <Card className="p-6 h-full flex flex-col hover:border-crimson/30 transition-all group">

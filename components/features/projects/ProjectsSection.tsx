@@ -5,7 +5,7 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Code2 } from 'lucide-react'
 import { Project } from '@/lib/types'
@@ -56,6 +56,20 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
     setIsModalOpen(true)
   }
 
+  // The command palette opens a project by id via a window event, so it does
+  // not need a reference to this component's state.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail
+      const project = projects.find((p) => p.id === id)
+      if (!project) return
+      setSelectedCategory('All')
+      handleOpenModal(project)
+    }
+    window.addEventListener('open-project', onOpen)
+    return () => window.removeEventListener('open-project', onOpen)
+  }, [projects])
+
   const handleCloseModal = () => {
     setIsModalOpen(false)
     setTimeout(() => setSelectedProject(null), 200)
@@ -80,9 +94,10 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
       <div className="container">
         {/* Header */}
         <SectionHeader
+          chapter="02 · Works"
           terminalPath="~/projects"
-          title="Featured Projects"
-          description="A collection of projects showcasing AI/ML expertise and full-stack development skills"
+          title="Selected Works"
+          description="LLM systems, reinforcement learning, computer vision and agents. Hover a card to tilt it, open one for the full story."
         />
 
         {/* Filter Buttons */}
@@ -90,11 +105,11 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
-          viewport={{ once: false, margin: "-80px" }}
+          viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1], delay: 0.2 }}
         >
           <FilterButtonGroup className="mt-8 mb-12">
-          {categories.map((category) => (
+          {categories.filter((c) => categoryCounts[c] > 0).map((category) => (
             <FilterButton
               key={category}
               label={category}
@@ -113,7 +128,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            viewport={{ once: false, margin: "-100px" }}
+            viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
           >
             {sortedProjects.map((project, index) => (

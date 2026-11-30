@@ -8,6 +8,7 @@ import { AnimatedBackground } from '@/components/ui/AnimatedBackground'
 import { BrushCursor } from '@/components/ui/BrushCursor'
 import { InkRipple } from '@/components/ui/InkRipple'
 import { SITE_CONFIG } from '@/lib/constants'
+import { INTRO_SCRIPT } from '@/components/walkthrough/intro-script'
 
 const inter = Inter({
   variable: '--font-inter',
@@ -24,21 +25,21 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.siteUrl),
   title: {
-    default: 'Mohammad Faiz Khan - AI/ML Engineer & Full-Stack Developer',
+    default: 'Mohammad Faiz Khan — AI / ML Engineer',
     template: '%s | Mohammad Faiz Khan',
   },
   description:
-    'AI/ML Engineer specializing in hybrid models (SARIMA-GARCH), computer vision (YOLOv8), and reinforcement learning (PPO). Built production systems at ONGC and Tenet Networks.',
+    'AI/ML engineer building LLM retrieval (hybrid-search RAG), reinforcement learning and computer vision systems. Internships at Accenture Strategy & Consulting, ONGC and Tenet Networks; co-inventor on a published patent application.',
   keywords: [
     'Mohammad Faiz Khan',
     'AI Engineer',
     'Machine Learning Engineer',
-    'Full-Stack Developer',
-    'React Developer',
-    'Next.js Developer',
-    'Python AI',
-    'TensorFlow',
+    'Generative AI Engineer',
+    'LLM',
+    'RAG',
+    'LangChain',
     'PyTorch',
+    'Python',
   ],
   authors: [{ name: 'Mohammad Faiz Khan', url: 'https://github.com/khan09faiz' }],
   creator: 'Mohammad Faiz Khan',
@@ -47,8 +48,8 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: SITE_CONFIG.siteUrl,
     siteName: 'Mohammad Faiz Khan Portfolio',
-    title: 'Mohammad Faiz Khan - AI/ML Engineer',
-    description: 'Building intelligent systems with hybrid AI models, computer vision, and reinforcement learning.',
+    title: 'Mohammad Faiz Khan — AI / ML Engineer',
+    description: 'LLM retrieval, reinforcement learning and computer vision systems, built end to end.',
     images: [
       {
         url: '/og-image.png',
@@ -60,8 +61,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Mohammad Faiz Khan - AI/ML Engineer',
-    description: 'Building intelligent systems with hybrid AI models and computer vision',
+    title: 'Mohammad Faiz Khan — AI / ML Engineer',
+    description: 'LLM retrieval, reinforcement learning and computer vision systems, built end to end.',
     images: ['/og-image.png'],
   },
   robots: {
@@ -92,6 +93,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <head>
+        {/* Must run before first paint so a repeat view never flashes the intro. */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
         <StructuredData />
       </head>
       <body className="min-h-screen bg-background font-sans">

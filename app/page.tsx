@@ -1,15 +1,14 @@
 /**
- * Home page — a SERVER component.
+ * Home page — a SERVER component, laid out as a walkthrough.
  *
- * This was `'use client'`, which meant the whole tree below it was client-side
- * and every section reached into lib/content itself at module scope. Content is
- * now fetched here, on the server, and passed down as props.
+ * The visitor walks six chapters — Prologue, Works, Skills, The Path,
+ * Code, Connect — opened by the IntroGate and tracked by the
+ * ChapterRail. Content is fetched here on the server and passed down as props;
+ * sections stay presentational with respect to content.
  *
- * Why that matters beyond tidiness: when the JSON backing store is replaced by
- * a database or CMS, the query runs on the server with its credentials, and the
- * client only ever receives the resulting data. Sections stay client components
- * because they all need interactivity — filters, modals, observers — but they
- * are now presentational with respect to content.
+ * Between chapters, InkDividers paint themselves as you scroll; a velocity
+ * marquee bridges the prologue into the works; Lenis smooths the whole ride and
+ * the command palette (Ctrl/⌘K) lets a visitor jump anywhere.
  */
 
 import { Hero } from '@/components/features/hero/Hero'
@@ -21,18 +20,26 @@ import { ContactSection } from '@/components/features/contact'
 import { ScrollIndicator } from '@/components/ui/ScrollIndicator'
 import { InkReveal } from '@/components/ui/InkReveal'
 import { SectionOrnament } from '@/components/ui/sumie/SectionOrnament'
+import { IntroGate } from '@/components/walkthrough/IntroGate'
+import { ChapterRail } from '@/components/walkthrough/ChapterRail'
+import { SmoothScroll } from '@/components/walkthrough/SmoothScroll'
+import { CommandPalette } from '@/components/walkthrough/CommandPalette'
+import { VelocityMarquee } from '@/components/walkthrough/VelocityMarquee'
+import { InkDivider } from '@/components/walkthrough/InkDivider'
+import { LanternMode } from '@/components/walkthrough/LanternMode'
+import { SealPassport } from '@/components/walkthrough/SealPassport'
+import { DojoSection } from '@/components/features/dojo/DojoSection'
+import { SiteFooter } from '@/components/layout/SiteFooter'
+import { SITE_CONFIG } from '@/lib/constants'
 import { getHomeContent } from '@/lib/content'
 import type { ReactNode } from 'react'
 
-/**
- * Each section gets its own sumi-e motif in the margin so the theme carries the
- * whole way down the page. `relative` + `overflow-hidden` keeps an ornament
- * clipped to its own section rather than bleeding into the neighbouring one.
- */
-function Section({ children, ornament }: { children: ReactNode; ornament: ReactNode }) {
+function Section({ children, ornament }: { children: ReactNode; ornament?: ReactNode }) {
   return (
     <InkReveal>
-      <div className="relative overflow-hidden">
+      {/* overflow-x-clip, NOT overflow-hidden: hidden creates a scroll
+          container and breaks position:sticky (the pinned Path journey). */}
+      <div className="relative overflow-x-clip">
         {ornament}
         <div className="relative z-10">{children}</div>
       </div>
@@ -45,46 +52,61 @@ export default async function Home() {
 
   return (
     <>
+      <IntroGate name={SITE_CONFIG.name} />
+      <SmoothScroll />
       <ScrollIndicator />
-      <main className="min-h-screen pt-16 relative overflow-hidden">
-        <Hero />
+      <ChapterRail />
+      <CommandPalette projects={projects} />
+      <LanternMode />
+      <SealPassport />
 
-        <Section
-          ornament={
-            <SectionOrnament motif="bamboo" position="top-left" size="w-24 lg:w-32" opacity={10} sway />
-          }
-        >
+      <main className="relative min-h-screen overflow-x-clip pt-16">
+        <Hero projects={projects} timeline={timeline} skills={skills} />
+
+        <VelocityMarquee />
+
+        <Section>
           <ProjectsSection projects={projects} />
         </Section>
 
-        <Section
-          ornament={
-            <SectionOrnament motif="enso" position="top-right" size="w-72 lg:w-96" opacity={7} draw />
-          }
-        >
-          <SkillsSection skills={skills} />
+        <InkDivider label="03" />
+
+        <Section>
+          <SkillsSection skills={skills} projects={projects} timeline={timeline} />
         </Section>
+
+        <InkDivider label="04" flip />
 
         <Section
           ornament={
-            <SectionOrnament motif="sakura" position="top-right" size="w-72 lg:w-[26rem]" opacity={12} sway />
+            <SectionOrnament motif="sakura" position="top-right" size="w-64 lg:w-80" opacity={10} sway />
           }
         >
           <TimelineSection timeline={timeline} />
         </Section>
 
-        <Section
-          ornament={<SectionOrnament motif="torii" position="bottom-left" size="w-56 lg:w-72" opacity={8} />}
-        >
+        <InkDivider label="05" />
+
+        <Section>
           <GitHubSection />
         </Section>
 
+        <InkDivider label="06" flip />
+
+        <Section>
+          <DojoSection />
+        </Section>
+
+        <InkDivider label="07" />
+
         <Section
-          ornament={<SectionOrnament motif="crane" position="top-right" size="w-56 lg:w-72" opacity={10} sway />}
+          ornament={<SectionOrnament motif="crane" position="top-right" size="w-48 lg:w-64" opacity={9} sway />}
         >
           <ContactSection />
         </Section>
       </main>
+
+      <SiteFooter />
     </>
   )
 }

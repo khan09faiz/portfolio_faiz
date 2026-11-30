@@ -121,3 +121,107 @@ Product:
 - NOT verified: the signed-in upload form itself — production has no
   AUTH_GITHUB_* yet, so nobody (including the owner) can sign in. That is the
   gate failing closed, as intended, until OAuth is configured.
+
+## 2026-11-30 — portfolio refresh + walkthrough (branch feature/portfolio-refresh)
+
+Production now has AUTH_GITHUB_ID/SECRET, AUTH_SECRET and DATABASE_URL (Neon
+password reset; old one revoked). Sign-in reaches GitHub's consent screen.
+
+- **Fading bug fixed.** Every Framer `whileInView` used `once: false`, so cards
+  faded out whenever they left the viewport (the "washed-out Career" bug).
+  All are `once: true` now.
+- **Crash fixed.** AnimatedBackground called drawImage on a 0×0 sprite when the
+  window reported 0 size (hidden tab), taking the page down with "Application
+  error". Size is clamped to ≥1 and paint skips a 0-sized frame.
+- **Content rewritten from the 30 Nov resume + LinkedIn** (src/data/*.json):
+  Accenture S&C internship, published patent 202611004448 A, 7 projects
+  (added NimbusPay LoRA, Hybrid RAG, MetalScout, Clara), CGPA 8.0, LinkedIn's
+  certification list. Removed claims the resume no longer makes (Raspberry Pi,
+  15 users tested, 127 ideas/sec, 15.6% returns, NPTEL top 5%, "Stanford").
+  public/resume.pdf replaced with the latest resume.
+- **Walkthrough:** IntroGate (CSS-only shoji/enso opening, once per session,
+  skippable, reduced-motion off), six kanji chapters with a ChapterRail, chapter
+  kanji behind each title, SiteFooter.
+- **3D:** SkillsGlobe replaced by SkillsConstellation — category hubs, skills as
+  stars, threads ONLY between skills co-used in a real project/role
+  (lib/skills-graph.ts), signals along threads, hover/pin/fly-to-cluster, paused
+  off-screen, full text list beside it. Hero diorama and project cards use
+  useTilt (pointer 3D tilt, off for touch + reduced motion).
+- **Hidden admin door:** type `dojo` anywhere, or triple-click the footer 印.
+  Convenience only — auth is still the gate.
+
+### Must do when merging
+- `npm run db:seed` — production reads Neon, which still holds the OLD content.
+  The seed upserts but never deletes: remove obsolete skill categories
+  (frontend-development, backend-development, database-storage, cloud-devops,
+  data-science-analytics, ai-ml-development) and timeline rows
+  (cert-aiml-nptel, cert-computer-vision, cert-dsa-nptel, cert-rdbms-oracle).
+
+### Known
+- Local GITHUB_TOKEN in .env.local is revoked (401) — GitHub section shows the
+  fallback locally. Production's token is fine.
+- Gotchas found: a nameless `animation` shorthand + separate `animation-name`
+  is minified to `animation: none`; SVG presentation attributes don't resolve
+  CSS variables; exporting a constant from a 'use client' module hands server
+  components a client reference, not the value.
+
+## 2026-11-30 (later) — English pass + interactive walkthrough layer
+
+- **All visible text is English.** Kanji chapter markers/seals replaced: seals
+  show "FK" or the chapter number, chapters are "01 · Prologue" … "06 · Connect",
+  and the faint background glyph is the chapter number.
+- **Lenis smooth scrolling** (components/walkthrough/SmoothScroll.tsx) — off for
+  reduced motion; scroll areas that must scroll themselves carry
+  `data-lenis-prevent`. All programmatic scrolling goes through lib/scroll.ts.
+- **Pinned horizontal Path** (timeline/PathJourney.tsx): desktop pins the section
+  and slides milestones sideways with an ink progress bar and filling dots;
+  mobile/reduced motion gets a vertical timeline. Requires overflow-x-clip (not
+  overflow-hidden) on every ancestor — app/page.tsx.
+- **Velocity marquee**, **InkDivider** (scroll-linked brush strokes),
+  **SectionHeader entrance** (band paints, words rise; fail-safe like InkReveal),
+  **hero letter reveal** timed to the intro, **magnetic CTAs**, **hero parallax**.
+- **Command palette** (Ctrl/⌘K or "/"): chapters, open any project (window
+  event `open-project`), download resume, copy email, profiles.
+- Gotchas: framer `style` transforms override Tailwind translate/rotate classes
+  on the same element; SVG pathLength on a non-uniformly scaled stroke draws as
+  dashes; in PowerShell `R` is an alias (Invoke-History) and `@(@(a,b))`
+  flattens — use `,@(a,b)`.
+
+## 2026-11-30 (night) — out-of-the-box layer: Ask, Dojo, Lantern, Seals
+
+Chapters are now eight: 01 Prologue · 02 Works · 03 Skills · 04 The Path ·
+05 Code · 06 Ask · 07 Dojo · 08 Connect (CHAPTERS in ChapterRail drives the
+rail, palette and passport). Header nav: Projects, Skills, Career, Ask, Dojo,
+Contact.
+
+- **06 Ask My Résumé** (features/ask, lib/retrieval.ts): BM25 retrieval over 25
+  chunks built from the CMS content, query expansion, kind weighting (projects
+  and roles beat the bare skills list), extractive answers, sources + scores +
+  timing shown. Sub-millisecond, fully client-side. Refuses off-topic questions.
+- **07 Dojo / Bug Slayer** (features/dojo): canvas katana game, 45 s, 5 lives,
+  combos, PROD DB scroll = instant loss, best score in localStorage. Chunk is
+  lazy-loaded near the section; loop runs only while playing.
+- **Lantern mode** (walkthrough/LanternMode.tsx): fixed radial-gradient veil
+  following the pointer; toggle with the lamp button, "L" or the palette.
+- **Seal passport** (walkthrough/SealPassport.tsx): stamps a toast per chapter
+  first reached (sessionStorage); all 8 → petal burst + resume CTA.
+- Fixed: section descriptions lost their spaces (trailing space inside an
+  inline-block collapses) — the space now sits between word spans.
+
+## 2026-11-30 (late) — hero chat, CGPA removed, readable constellation, MERGED
+
+- CGPA removed everywhere (hero highlight → "8M+ records vectorized",
+  timeline, retrieval vocabulary, the unused CertificatesSection). Note:
+  public/resume.pdf itself still states CGPA — replace the PDF via
+  /admin/resume if that should go too.
+- "Ask my résumé" moved from its own chapter into the hero: a chat bar under
+  the samurai stage (features/hero/HeroChat.tsx). Focus/typing morphs the
+  samurai into an ink-spark avatar and the stage becomes the conversation.
+  Chapters are back to seven (Dojo 06, Connect 07).
+- Skill constellation: clusters laid out as outward-facing phyllotaxis discs,
+  solid label pills, discipline names below each disc, a guided tour that
+  flies cluster to cluster until the visitor interacts.
+- Lenis switched to lerp smoothing. Hero parallax is now relative to the stage
+  (absolute scrollY faded it out on phones before it was reached).
+- Merged feature/portfolio-refresh into main; production DB re-seeded from the
+  JSON, obsolete rows unpublished (published=false), not deleted.

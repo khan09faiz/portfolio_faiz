@@ -108,7 +108,7 @@ export function ProjectModal({
                 damping: 30,
                 mass: 0.8
               }}
-              className="relative w-full max-w-4xl max-h-[90vh] overflow-auto bg-card border border-primary/20 rounded-xl shadow-glow-lg"
+              data-lenis-prevent className="relative w-full max-w-4xl max-h-[90vh] overflow-auto bg-card border border-primary/20 rounded-xl shadow-glow-lg"
             >
               {/* Close Button - Clean Design */}
               <motion.button

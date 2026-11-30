@@ -1,68 +1,65 @@
 [
   {
-    "category": "AI/ML Development",
-    "proficiency": 92,
+    "category": "Machine Learning",
+    "proficiency": 90,
     "color": "#BF2A22",
     "skills": [
-      "TensorFlow",
       "PyTorch",
+      "TensorFlow",
+      "Keras",
+      "scikit-learn",
+      "Transformers",
+      "NLP",
+      "Reinforcement Learning",
+      "Computer Vision",
       "OpenCV",
-      "NLP"
+      "YOLO"
     ]
   },
   {
-    "category": "Frontend Development",
-    "proficiency": 85,
-    "color": "#2E2A26",
-    "skills": [
-      "React",
-      "Next.js",
-      "TypeScript",
-      "Tailwind CSS"
-    ]
-  },
-  {
-    "category": "Backend Development",
+    "category": "LLMs & Retrieval",
     "proficiency": 88,
     "color": "#A68438",
     "skills": [
-      "Python",
-      "Django",
-      "FastAPI",
-      "Node.js",
-      "SAP ABAP"
+      "LLMs",
+      "RAG",
+      "LangChain",
+      "Ollama",
+      "FAISS",
+      "pgvector",
+      "LoRA",
+      "AI Agents"
     ]
   },
   {
-    "category": "Database & Storage",
-    "proficiency": 85,
+    "category": "Data & Backend",
+    "proficiency": 87,
     "color": "#274A78",
     "skills": [
+      "Python",
+      "SQL",
+      "FastAPI",
       "PostgreSQL",
-      "MySQL",
-      "MongoDB",
-      "Redis"
+      "Amazon Redshift",
+      "SAP HANA",
+      "SAP ABAP",
+      "ETL",
+      "Pandas",
+      "Power BI"
     ]
   },
   {
-    "category": "Cloud & DevOps",
-    "proficiency": 82,
+    "category": "Web & Cloud",
+    "proficiency": 80,
     "color": "#5C7A3A",
     "skills": [
+      "TypeScript",
+      "React",
+      "Next.js",
       "Azure",
-      "AWS",
       "Docker",
+      "Playwright",
       "Git"
-    ]
-  },
-  {
-    "category": "Data Science & Analytics",
-    "proficiency": 87,
-    "color": "#6B4A72",
-    "skills": [
-      "Pandas",
-      "NumPy",
-      "PowerBI"
     ]
   }
 ]

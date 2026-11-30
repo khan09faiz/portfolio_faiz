@@ -10,8 +10,8 @@
 // Site Configuration
 export const SITE_CONFIG = {
   name: 'Mohammad Faiz Khan',
-  title: 'AI Engineer | Systems Developer | Intelligent Automation',
-  description: 'AI Engineer specializing in Computer Vision, Time Series Forecasting, and Reinforcement Learning. Building intelligent systems that solve real-world problems with Python, TensorFlow, PyTorch, and modern web technologies.',
+  title: 'AI / ML Engineer',
+  description: 'AI/ML engineer building LLM retrieval (hybrid-search RAG), reinforcement learning and computer vision systems in Python. Three internships (Accenture S&C, ONGC, Tenet Networks) and a published patent application.',
   // Single source of truth for the canonical origin. layout.tsx, sitemap.ts,
   // robots.ts and lib/seo/structured-data.ts all derive from this — when a
   // custom domain is pointed at Vercel, change it here and nowhere else.
@@ -28,25 +28,22 @@ export const SITE_CONFIG = {
   },
   githubUsername: 'khan09faiz',
   person: {
-    jobTitle: 'AI Engineer | Systems Developer | Intelligent Automation',
-    location: 'Jaipur, India',
-    bio: `Hey! I'm Faiz, a builder who thinks in algorithms and dreams in code. Passionate about AI/ML, full-stack development, and creating intelligent systems that solve real-world problems.`,
+    jobTitle: 'AI / ML Engineer',
+    location: 'Delhi NCR, India',
+    bio: `Hey! I'm Faiz, a builder who thinks in algorithms and dreams in code. I build LLM retrieval, reinforcement learning and computer vision systems that solve real problems.`,
     alumniOf: 'Manipal University Jaipur',
     knowsAbout: [
-      'Computer Vision',
-      'Time Series Forecasting',
-      'Reinforcement Learning',
       'Machine Learning',
-      'Deep Learning',
+      'Large Language Models',
+      'Retrieval-Augmented Generation',
+      'Reinforcement Learning',
+      'Computer Vision',
       'Natural Language Processing',
-      'Full Stack Development',
       'Python',
-      'TensorFlow',
       'PyTorch',
-      'React',
-      'Next.js',
-      'Django',
       'FastAPI',
+      'PostgreSQL',
+      'LangChain',
       'SAP ABAP',
     ],
   },
@@ -93,11 +90,10 @@ export const GITHUB_CONFIG = {
 // ============================================================================
 
 export const NAV_ITEMS = [
-  { label: 'About', href: '/' },
   { label: 'Projects', href: '/#projects' },
   { label: 'Skills', href: '/#skills' },
   { label: 'Career', href: '/#timeline' },
-  { label: 'GitHub', href: '/#github' },
+  { label: 'Dojo', href: '/#dojo' },
   { label: 'Contact', href: '/#contact' },
 ] as const
 
