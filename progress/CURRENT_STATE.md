@@ -225,3 +225,26 @@ Contact.
   (absolute scrollY faded it out on phones before it was reached).
 - Merged feature/portfolio-refresh into main; production DB re-seeded from the
   JSON, obsolete rows unpublished (published=false), not deleted.
+
+## 2026-11-30 (late night) — editable admin + role-based resumes (branch feature/admin-cms-roles)
+
+- **Admin is now a real CMS** (plain forms, no JSON): Projects, Experience &
+  education, Skills each have add / edit / show-hide / reorder / delete.
+  Lists are "one per line", tags comma-separated. Writes validate with the
+  same Zod schemas as `validate:content`, then revalidatePath('/') so the
+  static home page rebuilds on the next request. lib/admin/content.ts reads
+  ALL rows (the public provider only returns published ones).
+- **Resumes per role**: migration drizzle/0002 (applied to Neon) adds
+  resumes.role and resume_roles (seeded: ai-ml, software, data-science,
+  consulting, founders-office). Admin: per-role upload / history / restore /
+  remove, plus add / rename / describe / reorder / hide / delete roles. Public:
+  /resume/<role> (inline, ?download=1 to save; unknown/hidden → /resume), and
+  "Download resume" opens ResumePicker — desktop shows the PDF inline, phones
+  get View/Download per role. Roles appear only when shown AND they have a PDF.
+- Dashboard: quick actions, live/hidden counts, per-role resume status.
+- Public chrome (header, petals, brush cursor) no longer renders on /admin.
+- `suppressHydrationWarning` on <html> — the intro script sets data-intro
+  before hydration by design.
+- Tested locally against the real DB with a TEMPORARY auth bypass (never
+  committed, removed afterwards; only throwaway rows were written and then
+  deleted). Strangers still get 307 → sign-in on every /admin route and POST.

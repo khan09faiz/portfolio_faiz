@@ -18,6 +18,7 @@ import { ArrowDown, Download, Mail } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants'
 import { SwordSlash } from '@/components/ui/SwordSlash'
 import { HeroChat } from './HeroChat'
+import { openResumes } from '@/components/walkthrough/ResumePicker'
 import type { Project, SkillCategory, TimelineItem } from '@/lib/types'
 import { useMagnetic } from '@/lib/hooks/useMagnetic'
 import { scrollToId } from '@/lib/scroll'
@@ -130,14 +131,15 @@ export function Hero({
 
             <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
               <Magnetic>
-                <a
-                  href="/resume"
-                  download="Mohammad_Faiz_Khan_Resume.pdf"
+                {/* Opens the role picker (falls back to the general PDF if no role has one). */}
+                <button
+                  type="button"
+                  onClick={openResumes}
                   className="press-ink inline-flex items-center gap-2 rounded-lg bg-sumi px-5 py-3 text-sm font-semibold text-paper shadow-sm transition-colors hover:bg-vermillion"
                 >
                   <Download className="h-4 w-4" />
                   Download resume
-                </a>
+                </button>
               </Magnetic>
               <Magnetic>
                 <button

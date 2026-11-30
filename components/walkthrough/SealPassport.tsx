@@ -16,6 +16,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Download, X } from 'lucide-react'
 import { CHAPTERS, chapterNumber } from './ChapterRail'
+import { openResumes } from './ResumePicker'
 import { useReducedMotion } from '@/lib/hooks/useReducedMotion'
 
 const KEY = 'faiz-seals'
@@ -165,14 +166,17 @@ export function SealPassport() {
               <p className="mt-2 text-sm text-muted-foreground">
                 Thanks for the time. If you got this far, we should probably talk.
               </p>
-              <a
-                href="/resume"
-                download="Mohammad_Faiz_Khan_Resume.pdf"
+              <button
+                type="button"
+                onClick={() => {
+                  setDone(false)
+                  openResumes()
+                }}
                 className="press-ink mt-6 inline-flex items-center gap-2 rounded-lg bg-sumi px-5 py-3 text-sm font-semibold text-paper transition-colors hover:bg-vermillion"
               >
                 <Download className="h-4 w-4" />
                 Take my resume with you
-              </a>
+              </button>
             </motion.div>
           </motion.div>
         )}

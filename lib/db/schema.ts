@@ -155,6 +155,11 @@ export const resumes = pgTable(
   'resumes',
   {
     id: serial('id').primaryKey(),
+    /**
+     * Which audience this version is for — a resume_roles.slug, or 'general'
+     * for the default resume behind GET /resume. Versions are kept per role.
+     */
+    role: text('role').default('general').notNull(),
     filename: text('filename').notNull(),
     sizeBytes: integer('size_bytes').notNull(),
     data: bytea('data').notNull(),
@@ -162,10 +167,33 @@ export const resumes = pgTable(
     uploadedBy: text('uploaded_by').notNull(),
     uploadedAt: timestamp('uploaded_at', { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => [index('resumes_uploaded_at_idx').on(table.uploadedAt)]
+  (table) => [
+    index('resumes_uploaded_at_idx').on(table.uploadedAt),
+    index('resumes_role_id_idx').on(table.role, table.id),
+  ]
 )
 
 export type ResumeRow = typeof resumes.$inferSelect
+
+// ============================================================================
+// Resume roles — one tailored resume per kind of job
+// ============================================================================
+// e.g. AI / ML Engineer, Software Engineer, Data Science, Consulting,
+// Founder's Office. Visitors pick a role and see that role's newest upload.
+// A role appears on the public site only when published AND it has a file.
+
+export const resumeRoles = pgTable('resume_roles', {
+  /** URL-safe id, used in /resume/<slug>. */
+  slug: text('slug').primaryKey(),
+  label: text('label').notNull(),
+  /** One line shown under the label in the picker. */
+  blurb: text('blurb').default('').notNull(),
+  published: boolean('published').default(true).notNull(),
+  position: integer('position').default(0).notNull(),
+  ...timestamps,
+})
+
+export type ResumeRoleRow = typeof resumeRoles.$inferSelect
 
 export type ProjectRow = typeof projects.$inferSelect
 export type SkillCategoryRow = typeof skillCategories.$inferSelect

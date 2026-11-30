@@ -31,10 +31,10 @@ export const metadata = {
 
 const NAV = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
+  { href: '/admin/resume', label: 'Resumes', icon: FileText },
   { href: '/admin/projects', label: 'Projects', icon: FolderGit2 },
+  { href: '/admin/timeline', label: 'Experience', icon: GraduationCap },
   { href: '/admin/skills', label: 'Skills', icon: Sparkles },
-  { href: '/admin/timeline', label: 'Timeline', icon: GraduationCap },
-  { href: '/admin/resume', label: 'Resume', icon: FileText },
 ]
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
