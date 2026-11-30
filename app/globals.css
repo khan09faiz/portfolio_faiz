@@ -800,27 +800,103 @@ html[data-intro='seen'] .intro-gate {
   }
 }
 
-/* --- Chapter cards ------------------------------------------------------- */
-/* The big faint kanji behind each section title bleeds in as its chapter is
-   reached (InkReveal adds .ink-reveal-in to the section wrapper). */
-.ink-reveal-in .chapter-kanji {
-  animation: kanjiBleed 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes kanjiBleed {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.35);
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-    filter: blur(0);
-  }
-}
 
 /* --- Chapter rail -------------------------------------------------------- */
 .chapter-rail-fill {
   transform-origin: top;
   transform: scaleY(var(--progress, 0));
+}
+
+/* --- Section header entrance (SectionHeader) ---------------------------- */
+/* `sh-wait` is only ever added by JS to headers that start off-screen. */
+.sh-wait .sh-kicker,
+.sh-wait .sh-title,
+.sh-wait .sh-word {
+  opacity: 0;
+}
+.sh-wait .sh-band::before {
+  transform: rotate(-0.7deg) scaleX(0);
+}
+.sh-wait .chapter-number {
+  opacity: 0;
+}
+
+.sh-in .sh-kicker {
+  animation: shRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sh-in .sh-band::before {
+  transform-origin: left center;
+  animation: shPaint 0.75s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both;
+}
+.sh-in .sh-title {
+  display: inline-block;
+  animation: shRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+.sh-in .sh-word {
+  display: inline-block;
+  animation: shRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(0.6s + var(--i) * 28ms);
+}
+.sh-in .chapter-number {
+  animation: numberBleed 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes shRise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes shPaint {
+  from {
+    transform: rotate(-0.7deg) scaleX(0);
+  }
+  to {
+    transform: rotate(-0.7deg) scaleX(1);
+  }
+}
+@keyframes numberBleed {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -40%) scale(1.25);
+    letter-spacing: 0.2em;
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* --- Velocity marquee ---------------------------------------------------- */
+.marquee-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(var(--paper));
+}
+
+/* --- Hero name reveal ---------------------------------------------------- */
+/* Letters rise out of their word's mask. First visit: timed to land as the
+   intro doors part (~2.2s). Repeat visit (no intro): almost immediately. */
+.hero-letter {
+  animation: letterRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(2.05s + var(--i) * 32ms);
+}
+html[data-intro='seen'] .hero-letter {
+  animation-delay: calc(0.1s + var(--i) * 32ms);
+}
+@keyframes letterRise {
+  from {
+    transform: translateY(105%) rotate(6deg);
+  }
+  to {
+    transform: translateY(0) rotate(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-letter {
+    animation: none;
+  }
 }

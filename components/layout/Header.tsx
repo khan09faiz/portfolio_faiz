@@ -12,6 +12,7 @@ import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X, Github, Linkedin, Mail } from 'lucide-react'
 import { SITE_CONFIG, NAV_ITEMS } from '@/lib/constants'
+import { scrollToId } from '@/lib/scroll'
 // hover-brush paints a vermillion stroke under nav links on hover/focus.
 import { Button } from '@/components/ui/Button'
 
@@ -75,27 +76,8 @@ export function Header() {
 
   const scrollToSection = (href: string) => {
     setIsMobileMenuOpen(false)
-    
-    // Handle home page navigation
-    if (href === '/' || href === '') {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-      return
-    }
-
-    // Handle both /section and /#section formats
-    const sectionId = href.replace(/^\/?#?/, '')
-    
-    const element = document.getElementById(sectionId)
-    if (element) {
-      const offset = 80
-      const elementPosition = element.getBoundingClientRect().top
-      const offsetPosition = elementPosition + window.pageYOffset - offset
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth',
-      })
-    }
+    // '/' and '' resolve to the top; '/#x' and '#x' to section x.
+    scrollToId(href === '/' ? 'prologue' : href)
   }
 
   return (
@@ -134,9 +116,7 @@ export function Header() {
               
               {/* Name - Scrolls to Top */}
               <button
-                onClick={() => {
-                  window.scrollTo({ top: 0, behavior: 'smooth' })
-                }}
+                onClick={() => scrollToId('prologue')}
                 className="hover-brush font-bold text-lg text-foreground hidden sm:block hover:text-crimson transition-colors"
               >
                 Faiz
@@ -242,7 +222,7 @@ export function Header() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="fixed top-16 right-0 bottom-0 w-64 bg-card border-l border-primary/20 z-40 md:hidden overflow-y-auto"
+              data-lenis-prevent className="fixed top-16 right-0 bottom-0 w-64 bg-card border-l border-primary/20 z-40 md:hidden overflow-y-auto"
             >
               <div className="p-6 space-y-6">
                 {/* Navigation Links */}

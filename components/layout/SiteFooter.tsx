@@ -2,7 +2,7 @@
  * SiteFooter — the epilogue, and the hidden door to the admin.
  *
  * Two ways in, neither visible or linked anywhere:
- *   1. Triple-click (or triple-tap) the 印 seal.
+ *   1. Triple-click (or triple-tap) the FK seal.
  *   2. Type  d o j o  anywhere on the page (not inside a text field).
  *
  * This is convenience, NOT security. Anyone who finds /admin still meets the
@@ -44,15 +44,15 @@ export function SiteFooter() {
             onClick={(e) => {
               if (e.detail === 3) openAdmin()
             }}
-            className="hanko-seal h-9 w-9 cursor-default select-none text-base font-bold"
+            className="hanko-seal h-9 w-9 cursor-default select-none font-mono text-xs font-black"
             aria-hidden="true"
           >
-            印
+            FK
           </span>
           <div>
             <p className="text-sm font-semibold text-sumi">{SITE_CONFIG.name}</p>
             <p className="text-xs text-muted">
-              終 · Thanks for walking the path. © {new Date().getFullYear()}
+              The end — thanks for walking the path. © {new Date().getFullYear()}
             </p>
           </div>
         </div>

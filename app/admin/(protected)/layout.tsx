@@ -49,7 +49,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-6">
             <Link href="/admin" className="font-mono text-sm font-bold tracking-wide">
-              <span className="hanko-seal mr-2 inline-flex h-5 w-5 text-[10px]">印</span>
+              <span className="hanko-seal mr-2 inline-flex h-5 w-5 font-mono text-[8px] font-black">FK</span>
               admin
             </Link>
             <nav className="hidden items-center gap-1 sm:flex">

@@ -1,7 +1,7 @@
 /**
  * IntroGate — the opening of the walkthrough.
  *
- * An enso brushes itself around the name, a 道 seal stamps down, then two
+ * An enso brushes itself around the name, an FK seal stamps down, then two
  * shoji panels slide apart onto the site. ~2.3s, once per browser session.
  *
  * WHY IT IS BUILT LIKE THIS
@@ -61,7 +61,7 @@ export function IntroGate({ name }: { name: string }) {
         </svg>
         <p className="intro-name">{name}</p>
         <p className="intro-sub">AI / ML Engineer</p>
-        <span className="intro-seal">道</span>
+        <span className="intro-seal">FK</span>
         <p className="intro-hint">click to enter</p>
       </div>
     </div>

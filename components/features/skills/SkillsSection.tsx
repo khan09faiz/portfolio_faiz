@@ -1,5 +1,5 @@
 /**
- * SkillsSection — chapter 技 (Skills).
+ * SkillsSection — chapter 03 (Skills).
  *
  * The 3D "Neural Ink Constellation" on the left, a reading panel on the right.
  * The panel is not decoration: it is the complete, plain-text skill list (so the
@@ -29,7 +29,7 @@ const SkillsConstellation = dynamic(
 function CanvasPlaceholder() {
   return (
     <div className="flex h-full w-full items-center justify-center">
-      <span className="font-mono text-sm text-muted">墨 · drawing the constellation…</span>
+      <span className="font-mono text-sm text-muted">Drawing the constellation…</span>
     </div>
   )
 }
@@ -106,7 +106,7 @@ export function SkillsSection({ skills, projects, timeline }: SkillsSectionProps
     <section id="skills" className="section-padding">
       <div className="container">
         <SectionHeader
-          chapter="技 · Chapter III"
+          chapter="03 · Skills"
           terminalPath="~/skills"
           title="Skill Constellation"
           description="Every thread is real: two skills are joined only when I used them together in a project or role."

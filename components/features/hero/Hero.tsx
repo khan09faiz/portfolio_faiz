@@ -13,12 +13,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 import { ArrowDown, Download, Mail } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants'
 import { SwordSlash } from '@/components/ui/SwordSlash'
 import { Samurai } from '@/components/ui/sumie/SumieArt'
 import { useTilt } from '@/lib/hooks/useTilt'
+import { useMagnetic } from '@/lib/hooks/useMagnetic'
+import { scrollToId } from '@/lib/scroll'
 
 const FOCUS = ['LLMs & RAG', 'Reinforcement Learning', 'Computer Vision', 'AI Agents'] as const
 
@@ -29,18 +31,60 @@ const HIGHLIGHTS = [
   { value: '8.0', label: 'CGPA', detail: 'B.Tech CSE (AI & ML)', href: '#timeline' },
 ] as const
 
-function scrollTo(hash: string) {
-  const el = document.getElementById(hash.replace('#', ''))
-  if (!el) return
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 72, behavior: 'smooth' })
+const scrollTo = (hash: string) => scrollToId(hash)
+
+/** Name rises letter by letter; timed in CSS to land as the intro doors open. */
+function NameReveal({ text }: { text: string }) {
+  let i = 0
+  return (
+    <span aria-label={text} className="inline-block">
+      {text.split(' ').map((word, w, all) => (
+        <span
+          key={w}
+          aria-hidden="true"
+          className={`mr-[0.22em] inline-block overflow-hidden pb-[0.1em] align-bottom ${
+            w === all.length - 1 ? 'text-vermillion' : ''
+          }`}
+        >
+          {[...word].map((ch) => {
+            const n = i++
+            return (
+              <span key={n} className="hero-letter inline-block" style={{ '--i': n } as React.CSSProperties}>
+                {ch}
+              </span>
+            )
+          })}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/** Wraps a CTA so it leans magnetically toward the cursor. */
+function Magnetic({ children }: { children: React.ReactNode }) {
+  const ref = useMagnetic<HTMLSpanElement>(0.3)
+  return (
+    <span ref={ref} className="inline-block">
+      {children}
+    </span>
+  )
 }
 
 /** The tilting sumi-e stage on the right. */
 function Diorama() {
   const stage = useTilt<HTMLDivElement>({ max: 10, lift: 0 })
+  // Scroll parallax: the stage drifts up, turns and fades as you leave the
+  // prologue, so the very first scroll feels like moving through a scene.
+  const { scrollY } = useScroll()
+  const y = useTransform(scrollY, [0, 700], [0, -120])
+  const rotate = useTransform(scrollY, [0, 700], [0, -6])
+  const opacity = useTransform(scrollY, [250, 750], [1, 0])
 
   return (
-    <div className="relative mx-auto aspect-[4/5] w-full max-w-[26rem] [perspective:1100px]">
+    <motion.div
+      style={{ y, rotate, opacity }}
+      className="relative mx-auto aspect-[4/5] w-full max-w-[26rem] [perspective:1100px]"
+    >
       <div
         ref={stage}
         className="relative h-full w-full rounded-[2rem] border border-sumi/10 bg-paper-raised/70 shadow-[0_30px_60px_-30px_rgb(var(--sumi)/0.35)] [transform-style:preserve-3d]"
@@ -85,10 +129,10 @@ function Diorama() {
         {/* Layer 4 — hanko seal, nearest */}
         <div
           aria-hidden="true"
-          className="hanko-seal absolute right-[9%] top-[8%] h-14 w-14 text-2xl font-bold"
+          className="hanko-seal absolute right-[9%] top-[8%] h-14 w-14 font-mono text-lg font-black"
           style={{ transform: 'translateZ(80px)' }}
         >
-          道
+          FK
         </div>
 
         {/* Focus tags floating at different depths */}
@@ -116,7 +160,7 @@ function Diorama() {
           move your cursor
         </p>
       </div>
-    </div>
+    </motion.div>
   )
 }
 
@@ -141,8 +185,8 @@ export function Hero() {
               Open to AI / ML engineering roles
             </p>
 
-            <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl xl:text-7xl">
-              <span className="text-gradient">{SITE_CONFIG.name}</span>
+            <h1 className="text-4xl font-bold leading-[1.05] tracking-tight text-sumi sm:text-5xl lg:text-6xl xl:text-7xl">
+              <NameReveal text={SITE_CONFIG.name} />
             </h1>
 
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 text-xl font-semibold text-sumi sm:text-2xl lg:justify-start">
@@ -171,22 +215,26 @@ export function Hero() {
             </p>
 
             <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
-              <a
-                href="/resume"
-                download="Mohammad_Faiz_Khan_Resume.pdf"
-                className="press-ink inline-flex items-center gap-2 rounded-lg bg-sumi px-5 py-3 text-sm font-semibold text-paper shadow-sm transition-colors hover:bg-vermillion"
-              >
-                <Download className="h-4 w-4" />
-                Download resume
-              </a>
-              <button
-                type="button"
-                onClick={() => scrollTo('#projects')}
-                className="press-ink inline-flex items-center gap-2 rounded-lg border border-sumi/20 bg-paper-raised px-5 py-3 text-sm font-semibold text-sumi transition-colors hover:border-vermillion hover:text-vermillion"
-              >
-                Begin the walkthrough
-                <ArrowDown className="h-4 w-4" />
-              </button>
+              <Magnetic>
+                <a
+                  href="/resume"
+                  download="Mohammad_Faiz_Khan_Resume.pdf"
+                  className="press-ink inline-flex items-center gap-2 rounded-lg bg-sumi px-5 py-3 text-sm font-semibold text-paper shadow-sm transition-colors hover:bg-vermillion"
+                >
+                  <Download className="h-4 w-4" />
+                  Download resume
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <button
+                  type="button"
+                  onClick={() => scrollTo('#projects')}
+                  className="press-ink inline-flex items-center gap-2 rounded-lg border border-sumi/20 bg-paper-raised px-5 py-3 text-sm font-semibold text-sumi transition-colors hover:border-vermillion hover:text-vermillion"
+                >
+                  Begin the walkthrough
+                  <ArrowDown className="h-4 w-4 animate-bounce" />
+                </button>
+              </Magnetic>
               <button
                 type="button"
                 onClick={() => scrollTo('#contact')}

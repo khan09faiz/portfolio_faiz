@@ -164,3 +164,25 @@ password reset; old one revoked). Sign-in reaches GitHub's consent screen.
   is minified to `animation: none`; SVG presentation attributes don't resolve
   CSS variables; exporting a constant from a 'use client' module hands server
   components a client reference, not the value.
+
+## 2026-11-30 (later) — English pass + interactive walkthrough layer
+
+- **All visible text is English.** Kanji chapter markers/seals replaced: seals
+  show "FK" or the chapter number, chapters are "01 · Prologue" … "06 · Connect",
+  and the faint background glyph is the chapter number.
+- **Lenis smooth scrolling** (components/walkthrough/SmoothScroll.tsx) — off for
+  reduced motion; scroll areas that must scroll themselves carry
+  `data-lenis-prevent`. All programmatic scrolling goes through lib/scroll.ts.
+- **Pinned horizontal Path** (timeline/PathJourney.tsx): desktop pins the section
+  and slides milestones sideways with an ink progress bar and filling dots;
+  mobile/reduced motion gets a vertical timeline. Requires overflow-x-clip (not
+  overflow-hidden) on every ancestor — app/page.tsx.
+- **Velocity marquee**, **InkDivider** (scroll-linked brush strokes),
+  **SectionHeader entrance** (band paints, words rise; fail-safe like InkReveal),
+  **hero letter reveal** timed to the intro, **magnetic CTAs**, **hero parallax**.
+- **Command palette** (Ctrl/⌘K or "/"): chapters, open any project (window
+  event `open-project`), download resume, copy email, profiles.
+- Gotchas: framer `style` transforms override Tailwind translate/rotate classes
+  on the same element; SVG pathLength on a non-uniformly scaled stroke draws as
+  dashes; in PowerShell `R` is an alias (Invoke-History) and `@(@(a,b))`
+  flattens — use `,@(a,b)`.

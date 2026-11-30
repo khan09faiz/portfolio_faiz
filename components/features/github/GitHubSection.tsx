@@ -131,7 +131,7 @@ export function GitHubSection() {
       <div className="container">
         {/* Header */}
         <SectionHeader
-          chapter="碼 · Chapter V"
+          chapter="05 · Code"
           terminalPath="~/github"
           title="Code in the Open"
           description={
