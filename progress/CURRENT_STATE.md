@@ -292,3 +292,45 @@ Contact.
   challenge banner + chip label; missions/blades render; phone layout (start
   button moved under the title so it is never below the fold); no x-overflow.
   NOT verified by eye: fever and high-speed play (needs a human player).
+
+## 2026-12-01 — Dojo as its own page, full-screen play, wearable blades (branch feat/dojo-page-blades)
+
+- **/dojo route** (`app/dojo/page.tsx`, `DojoArena`): the game and leaderboards
+  moved off the home page. Chapter 06 on the home page is now `DojoTeaser`
+  (today's top 3, your best + blade, "Play now" / "Enter the Dojo").
+  `?play=1` starts a run on arrival; `?beat=N` challenge links now point at /dojo.
+- **Full screen**: pressing play takes the stage full screen (Fullscreen API,
+  falling back to a fixed full-viewport stage, e.g. iPhone). Esc / minimise exits.
+- **Blade bar** always on the stage: switch blades mid-run, locked blades show
+  their unlock score, "Equip" / "Use as site cursor" on every unlock card.
+- **Blade as cursor**: `lib/blades.ts` stores the choice (localStorage,
+  `faiz-cursor-blade`); `BrushCursor` draws that katana in the blade's colour.
+  Only for fine pointers without reduced motion, like the brush.
+- **Portal transition** (`PortalTransition`, `lib/portal.ts`): page changes are
+  an ink disc spreading from the click with the destination's kanji, then
+  draining away. `scrollToId` is now route-aware ('/dojo', or a home section
+  while on another page, goes through the portal). Nav "Dojo" → /dojo.
+- Gotcha found: a finished CSS animation with `fill-mode: both` keeps a stacking
+  context and trapped the full-screen stage under the header — use `backwards`.
+- Next (proposed): per-chapter "dimension" transitions on the home page.
+
+### 2026-12-01 (later) — Dojo arcade, domain-expansion entrance, chapter scenes (same branch)
+
+- **/dojo is now an arcade hall** (`DojoHub`, games registry `lib/games.ts`):
+  Bug Slayer moved to **/dojo/bug-slayer**; two sealed "coming soon" trials.
+  Adding a game = a page under `app/dojo/<slug>/` + one entry in `GAMES`.
+- **ShrineIntro**: original ~3.5 s "domain expansion" entrance on /dojo (red
+  seam → blood sky + moon → shrine rises → torii → 道場 stamp → zoom through).
+  Skippable (click / Esc / Skip). Server-rendered so a direct visit never flashes
+  the hall. No third-party footage or art is used.
+- **SakuraScene** backdrop on /dojo and the game: samurai under a sakura tree,
+  red sun, falling petals (canvas; off under reduced motion).
+- **Game**: no auto-start any more; Play → full screen; **Exit** on the blade bar
+  (quits a run) and on the end screen next to **Play again**.
+- **ChapterScene** replaces the InkDividers on the home page: each chapter
+  (02–07) opens with a pinned, scroll-driven full-screen title card — kanji in an
+  ensō, chapter name, then a colour flood and a zoom through the kanji.
+- Gotcha: `useReducedMotion` is `true` on the server, so a component that
+  returns early for reduced motion and then calls `useScroll({ target })` binds
+  to a null ref and silently tracks the whole page. Mount the motion version as
+  its own component (see `ChapterScene` → `SceneInMotion`).

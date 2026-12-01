@@ -4,7 +4,7 @@
  *
  * Appears once the visitor has scrolled past the first screen, hides while
  * the Dojo itself is on screen, and shows the visitor's personal best as a
- * nudge. Tapping glides to the Dojo and starts a run. A visitor arriving on a
+ * nudge. Tapping steps through the portal into /dojo and starts a run. A visitor arriving on a
  * challenge link (?beat=N) sees "Beat N" instead.
  */
 
@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Swords } from 'lucide-react'
-import { scrollToId } from '@/lib/scroll'
+import { enterPortal, originOf } from '@/lib/portal'
 
 export function PlayLauncher() {
   const [mounted, setMounted] = useState(false)
@@ -67,13 +67,11 @@ export function PlayLauncher() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.9 }}
           transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-          onClick={() => {
-            // Flag first: if the game chunk is not loaded yet, it starts itself
-            // on mount; if it is, the event starts it.
-            ;(window as unknown as { __dojoPending?: boolean }).__dojoPending = true
-            // Land on the game itself, not the chapter heading above it.
-            scrollToId('dojo-game')
-            window.setTimeout(() => window.dispatchEvent(new Event('dojo-start')), 1400)
+          onClick={(e) => {
+            // The Dojo is its own page: step through the portal and start a
+            // run on arrival (?play=1), on the full-screen stage.
+            const beat = new URLSearchParams(window.location.search).get('beat')
+            enterPortal(`/dojo/bug-slayer${beat ? `?beat=${encodeURIComponent(beat)}` : ''}`, originOf(e))
           }}
           className="fixed bottom-5 left-1/2 z-[45] inline-flex items-center gap-2 rounded-full bg-vermillion px-4 py-2.5 text-sm font-bold text-paper shadow-[0_10px_30px_-8px_rgb(var(--vermillion)/0.7)] hover:bg-sumi md:bottom-6"
           style={{ x: '-50%' }}

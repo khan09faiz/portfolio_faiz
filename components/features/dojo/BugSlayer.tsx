@@ -13,18 +13,32 @@
  * Portfolio: every blade unlock reveals a fact about Faiz's work, and the end
  * screen offers a project highlight plus LinkedIn / resume / contact.
  *
+ * Full screen: pressing play takes the stage full screen (the Fullscreen API
+ * where the browser allows it, a fixed full-viewport stage everywhere else,
+ * e.g. iPhone Safari). Esc or the minimise button returns.
+ *
+ * Blades: a toolbar on the stage shows every blade in every phase, so the
+ * player can switch mid-run, equip a blade the moment it unlocks, and wear it
+ * as the site-wide cursor (lib/blades.ts, read by BrushCursor).
+ *
  * One <canvas>, one rAF loop, no React state per frame.
  */
 
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Bug, FileText, Flame, Linkedin, Lock, Mail, Play, RotateCcw, Send, Share2, Target, Trophy } from 'lucide-react'
+import {
+  ArrowUpRight, Bug, Check, LogOut, FileText, Flame, Linkedin, Lock, Mail, Maximize2, Minimize2, MousePointer2, Play, RotateCcw, Send,
+  Share2, Target, Trophy,
+} from 'lucide-react'
 import type { PublicScore } from '@/lib/dojo'
 import { SITE_CONFIG } from '@/lib/constants'
 import { scrollToId } from '@/lib/scroll'
 import { openResumes } from '@/components/walkthrough/ResumePicker'
 import { BADGES, badgeFor } from './badges'
+import {
+  BEST_KEY, BLADE_EVENT, BLADES, readCursorBlade, readGameBlade, setCursorBlade, setGameBlade, type BladeId,
+} from '@/lib/blades'
 
 export interface Highlight {
   id: string
@@ -38,20 +52,9 @@ const BUG_NAMES = [
 ]
 const LIVES = 5
 const MAX_LIVES = 7
-const BEST_KEY = 'faiz-dojo-best'
-const BLADE_KEY = 'faiz-dojo-blade'
 const FEVER_CHAIN = 8
 const FEVER_MS = 5000
 
-/** Blades unlock by personal best and persist in this browser. */
-export const BLADES = [
-  { id: 'ink', name: 'Ink', at: 0, color: [26, 24, 22] },
-  { id: 'vermillion', name: 'Vermillion', at: 25, color: [191, 42, 34] },
-  { id: 'sakura', name: 'Sakura', at: 60, color: [222, 110, 150] },
-  { id: 'gold', name: 'Gold', at: 120, color: [201, 151, 28] },
-  { id: 'lightning', name: 'Lightning', at: 200, color: [39, 120, 220] },
-] as const
-type BladeId = (typeof BLADES)[number]['id']
 
 type StatKey = 'cuts' | 'golds' | 'maxMult' | 'time' | 'coffees' | 'fevers' | 'speed'
 const MISSION_POOL: Array<{ key: StatKey; goal: number; text: string }> = [
@@ -132,17 +135,24 @@ export function BugSlayer({
   highlights,
   today,
   challenge,
+  autoStart = false,
+  heightClass = 'h-[560px] sm:h-[600px]',
 }: {
   onLeaderboard?: (top: PublicScore[], today: PublicScore[]) => void
   highlights: Highlight[]
   today: PublicScore[]
   challenge?: number | null
+  /** Start a run as soon as the game mounts (arriving via "Play now"). */
+  autoStart?: boolean
+  heightClass?: string
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const [phase, setPhase] = useState<Phase>('idle')
   const [best, setBest] = useState(0)
   const [blade, setBlade] = useState<BladeId>('ink')
+  const [cursorBlade, setCursorBladeState] = useState<BladeId | null>(null)
+  const [full, setFull] = useState(false)
   const [missions, setMissions] = useState(pickMissions)
   const [result, setResult] = useState({
     score: 0,
@@ -165,11 +175,52 @@ export function BugSlayer({
   useEffect(() => {
     const t = window.setTimeout(() => {
       setBest(Number(read(BEST_KEY, '0')) || 0)
-      const b = read(BLADE_KEY, 'ink') as BladeId
-      if (BLADES.some((x) => x.id === b)) setBlade(b)
+      setBlade(readGameBlade())
+      setCursorBladeState(readCursorBlade()?.id ?? null)
     }, 0)
-    return () => window.clearTimeout(t)
+    const sync = () => setCursorBladeState(readCursorBlade()?.id ?? null)
+    window.addEventListener(BLADE_EVENT, sync)
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener(BLADE_EVENT, sync)
+    }
   }, [])
+
+  // ---------------------------------------------------------------- full screen
+  const enterFull = useCallback(() => {
+    setFull(true)
+    const el = wrapRef.current
+    // Needs a user gesture; where it is refused (or missing, e.g. iPhone), the
+    // fixed full-viewport stage below still fills the screen.
+    if (el && !document.fullscreenElement && el.requestFullscreen) {
+      el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {})
+    }
+  }, [])
+  const exitFull = useCallback(() => {
+    setFull(false)
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+  }, [])
+  useEffect(() => {
+    // Esc in real full screen: drop back to the in-page stage too.
+    const onChange = () => {
+      if (!document.fullscreenElement) setFull(false)
+    }
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+  useEffect(() => {
+    // The page behind a full stage must not scroll.
+    if (!full) return
+    const lenis = window.__lenis
+    lenis?.stop()
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      lenis?.start()
+      document.body.style.overflow = prev
+    }
+  }, [full])
+
 
   const game = useRef({
     things: [] as Thing[],
@@ -197,6 +248,26 @@ export function BugSlayer({
     phase: 'idle' as Phase,
   })
 
+  /** Leave the stage: abandon any run, back to the start screen, out of full screen. */
+  const quit = useCallback(() => {
+    game.current.phase = 'idle'
+    game.current.down = false
+    setPhase('idle')
+    exitFull()
+  }, [exitFull])
+  const chooseBlade = useCallback((id: BladeId) => {
+    setBlade(id)
+    setGameBlade(id)
+    const b = BLADES.find((x) => x.id === id)
+    // Takes effect mid-run too.
+    if (b) game.current.bladeRgb = b.color
+    // Already wearing a blade as the cursor? Keep the cursor in step.
+    if (readCursorBlade()) setCursorBlade(id)
+  }, [])
+  const toggleCursor = useCallback(() => {
+    setCursorBlade(cursorBlade === blade ? null : blade)
+  }, [blade, cursorBlade])
+
   const end = useCallback((reason: string) => {
     const g = game.current
     if (g.phase !== 'playing') return
@@ -221,9 +292,10 @@ export function BugSlayer({
     setPhase('over')
   }, [])
 
-  const start = useCallback(() => {
+  const start = useCallback((fullscreen = true) => {
     const g = game.current
     if (g.phase === 'playing') return
+    if (fullscreen) enterFull()
     const chosen = missions
     Object.assign(g, {
       things: [],
@@ -256,7 +328,7 @@ export function BugSlayer({
         ticket.current = null
       })
     setPhase('playing')
-  }, [missions, blade])
+  }, [missions, blade, enterFull])
 
   // The floating "Play" chip and the challenge link start a run from anywhere.
   useEffect(() => {
@@ -267,8 +339,10 @@ export function BugSlayer({
       w.__dojoPending = false
       start()
     }
-    if (w.__dojoPending) {
-      const t = window.setTimeout(onStart, 400)
+    if (w.__dojoPending || autoStart) {
+      // After the page's entrance settles (it animates transform, which would
+      // pin the fixed stage to the section instead of the viewport).
+      const t = window.setTimeout(onStart, 900)
       window.addEventListener('dojo-start', onStart)
       return () => {
         window.clearTimeout(t)
@@ -277,7 +351,7 @@ export function BugSlayer({
     }
     window.addEventListener('dojo-start', onStart)
     return () => window.removeEventListener('dojo-start', onStart)
-  }, [start])
+  }, [start, autoStart])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -696,7 +770,7 @@ export function BugSlayer({
   }
 
   const share = async () => {
-    const url = `${window.location.origin}/?beat=${result.score}#dojo`
+    const url = `${window.location.origin}/dojo/bug-slayer?beat=${result.score}`
     const text = `I scored ${result.score} in Bug Slayer on Faiz's portfolio. Beat it:`
     try {
       if (navigator.share) await navigator.share({ title: 'Bug Slayer', text, url })
@@ -730,7 +804,9 @@ export function BugSlayer({
   return (
     <div
       ref={wrapRef}
-      className="relative h-[560px] select-none overflow-hidden rounded-2xl border border-sumi/10 bg-paper-raised sm:h-[600px]"
+      className={`dojo-stage select-none overflow-hidden bg-paper-raised ${
+        full ? 'fixed inset-0 z-[70] h-[100dvh] w-screen' : `relative rounded-2xl border border-sumi/10 ${heightClass}`
+      }`}
       style={{ touchAction: phase === 'playing' ? 'none' : 'pan-y' }}
     >
       <canvas
@@ -757,7 +833,7 @@ export function BugSlayer({
       />
 
       {phase !== 'playing' && (
-        <div data-lenis-prevent className="absolute inset-0 overflow-y-auto bg-paper-raised/92 p-5 backdrop-blur-[1px]">
+        <div data-lenis-prevent className="absolute inset-0 overflow-y-auto bg-paper-raised/92 p-5 pb-16 backdrop-blur-[1px]">
           <div className="mx-auto flex min-h-full max-w-md flex-col items-center justify-center text-center">
             {phase === 'idle' ? (
               <>
@@ -778,7 +854,7 @@ export function BugSlayer({
                     below the fold — on phones the details below scroll. */}
                 <button
                   type="button"
-                  onClick={start}
+                  onClick={() => start()}
                   className="press-ink mt-4 inline-flex items-center gap-2 rounded-lg bg-sumi px-7 py-3 text-sm font-semibold text-paper shadow-md transition-colors hover:bg-vermillion"
                 >
                   <Play className="h-4 w-4" /> Draw your blade
@@ -798,42 +874,11 @@ export function BugSlayer({
                   </button>
                 </div>
 
-                <div className="mt-3 w-full">
-                  <p className="mb-1.5 text-left text-xs font-bold uppercase tracking-wide text-sumi">Blade</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {BLADES.map((b) => {
-                      const open = best >= b.at
-                      const on = blade === b.id
-                      return (
-                        <button
-                          key={b.id}
-                          type="button"
-                          disabled={!open}
-                          onClick={() => {
-                            setBlade(b.id)
-                            write(BLADE_KEY, b.id)
-                          }}
-                          title={open ? b.name : `Unlocks at a best of ${b.at}`}
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
-                            on ? 'border-sumi bg-sumi text-paper' : 'border-sumi/15 bg-paper text-sumi'
-                          } disabled:opacity-45`}
-                        >
-                          <span className="h-2.5 w-2.5 rounded-full" style={{ background: `rgb(${b.color.join(',')})` }} />
-                          {b.name}
-                          {!open && (
-                            <>
-                              <Lock className="h-3 w-3" /> {b.at}
-                            </>
-                          )}
-                        </button>
-                      )
-                    })}
-                  </div>
-                  <p className="mt-1.5 text-left text-[11px] text-muted">
-                    Your best: <strong className="text-sumi">{best}</strong>
-                    {nextBlade ? ` · next blade (and a fact about my work) at ${nextBlade.at}` : ' · every blade unlocked'}
-                  </p>
-                </div>
+                <p className="mt-3 text-[11px] text-muted">
+                  Your best: <strong className="text-sumi">{best}</strong>
+                  {nextBlade ? ` · next blade (and a fact about my work) at ${nextBlade.at}` : ' · every blade unlocked'}
+                  {' · '}pick your blade below
+                </p>
 
                 <ul className="mt-3 flex flex-wrap justify-center gap-1.5 text-[11px] text-sumi/75">
                   <li className="rounded-full border border-sumi/10 bg-paper px-2 py-0.5">☕ +1 life</li>
@@ -872,6 +917,28 @@ export function BugSlayer({
                           Unlocked fact: <strong>{f.title}</strong> — {f.fact}
                         </p>
                       )}
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => chooseBlade(b.id)}
+                          disabled={blade === b.id}
+                          className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-paper disabled:opacity-60"
+                          style={{ background: `rgb(${b.color.join(',')})` }}
+                        >
+                          {blade === b.id ? <><Check className="h-3.5 w-3.5" /> Equipped</> : 'Equip blade'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            chooseBlade(b.id)
+                            setCursorBlade(b.id)
+                          }}
+                          className="inline-flex items-center gap-1 rounded-full border border-sumi/15 px-3 py-1 text-xs font-semibold text-sumi hover:border-vermillion hover:text-vermillion"
+                        >
+                          <MousePointer2 className="h-3.5 w-3.5" />
+                          {cursorBlade === b.id ? 'Your cursor' : 'Use as site cursor'}
+                        </button>
+                      </div>
                     </div>
                   )
                 })}
@@ -923,10 +990,17 @@ export function BugSlayer({
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
                   <button
                     type="button"
-                    onClick={start}
+                    onClick={() => start()}
                     className="press-ink inline-flex items-center gap-2 rounded-lg bg-sumi px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-vermillion"
                   >
                     <RotateCcw className="h-4 w-4" /> Play again
+                  </button>
+                  <button
+                    type="button"
+                    onClick={quit}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sumi/15 px-4 py-2.5 text-sm font-semibold text-sumi hover:border-vermillion hover:text-vermillion"
+                  >
+                    <LogOut className="h-4 w-4" /> Exit
                   </button>
                   {submit.state !== 'done' && result.score > 0 && (
                     <button
@@ -992,6 +1066,77 @@ export function BugSlayer({
           </div>
         </div>
       )}
+
+      {/* Blade bar — always on the stage, so switching (even mid-run) and
+          wearing a blade as the cursor are one tap away. */}
+      <div
+        className={`absolute inset-x-0 bottom-0 z-20 flex justify-center px-2 pb-2.5 ${phase === 'playing' ? 'pointer-events-none' : ''}`}
+      >
+        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-sumi/10 bg-paper/90 p-1 shadow-sm backdrop-blur">
+          {BLADES.map((b) => {
+            const open = best >= b.at
+            const on = blade === b.id
+            return (
+              <button
+                key={b.id}
+                type="button"
+                disabled={!open}
+                onClick={() => chooseBlade(b.id)}
+                aria-pressed={on}
+                aria-label={open ? `${b.name} blade` : `${b.name} blade, unlocks at a best of ${b.at}`}
+                title={open ? `${b.name} blade` : `${b.name} — unlocks at a best of ${b.at}`}
+                className={`relative flex h-8 items-center gap-1.5 rounded-full px-2 text-[11px] font-semibold transition-colors ${
+                  on ? 'bg-sumi text-paper' : 'text-sumi hover:bg-sumi/5'
+                } disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                <span
+                  className="h-3.5 w-3.5 flex-none rounded-full ring-2 ring-paper"
+                  style={{ background: `rgb(${b.color.join(',')})` }}
+                />
+                <span className={on ? 'inline' : 'hidden sm:inline'}>{b.name}</span>
+                {!open && (
+                  <span className="inline-flex items-center gap-0.5 font-mono text-[10px]">
+                    <Lock className="h-3 w-3" />
+                    {b.at}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+          <span className="mx-0.5 h-5 w-px bg-sumi/15" />
+          <button
+            type="button"
+            onClick={toggleCursor}
+            aria-pressed={cursorBlade === blade}
+            title={cursorBlade === blade ? 'Stop using this blade as your cursor' : 'Use this blade as your cursor across the site'}
+            className={`flex h-8 items-center gap-1 rounded-full px-2 text-[11px] font-semibold transition-colors ${
+              cursorBlade === blade ? 'bg-vermillion text-paper' : 'text-sumi hover:bg-sumi/5'
+            }`}
+          >
+            <MousePointer2 className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">{cursorBlade === blade ? 'Cursor on' : 'Cursor'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={full ? exitFull : enterFull}
+            aria-label={full ? 'Exit full screen' : 'Full screen'}
+            title={full ? 'Exit full screen (Esc)' : 'Full screen'}
+            className="flex h-8 w-8 items-center justify-center rounded-full text-sumi hover:bg-sumi/5"
+          >
+            {full ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+          </button>
+          {(full || phase !== 'idle') && (
+            <button
+              type="button"
+              onClick={quit}
+              title={phase === 'playing' ? 'Quit this run' : 'Exit'}
+              className="flex h-8 items-center gap-1 rounded-full bg-sumi px-2.5 text-[11px] font-bold text-paper hover:bg-vermillion"
+            >
+              <LogOut className="h-3.5 w-3.5" /> Exit
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

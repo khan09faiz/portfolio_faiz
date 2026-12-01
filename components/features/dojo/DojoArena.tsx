@@ -1,20 +1,21 @@
 /**
- * DojoSection — chapter 06. Bug Slayer plus its public leaderboards.
+ * DojoArena — the /dojo page. Bug Slayer plus its public leaderboards.
+ * (The home page shows DojoTeaser instead; the game lives on its own page.)
  *
  * Two boards: TODAY (resets at midnight UTC — a fresh race every day, a
  * reason to come back) and ALL-TIME. Only name, score and top speed are
  * public; the optional role is owner-only (see /api/dojo).
  *
- * `?beat=N` in the URL (from "Challenge a friend") shows a challenge banner.
- * The game chunk and the leaderboard fetch wait until the section nears the
- * viewport.
+ * `?beat=N` in the URL (from "Challenge a friend") shows a challenge banner;
+ * Nothing starts by itself: the player presses play (which goes full screen).
  */
 
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Crown, Medal } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, Crown, Medal } from 'lucide-react'
+import { scrollToId } from '@/lib/scroll'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import type { PublicScore } from '@/lib/dojo'
 import type { Project } from '@/lib/types'
@@ -23,10 +24,12 @@ import { badgeFor } from './badges'
 
 const BugSlayer = dynamic(() => import('./BugSlayer').then((m) => ({ default: m.BugSlayer })), {
   ssr: false,
-  loading: () => <div className="h-[560px] rounded-2xl border border-sumi/10 bg-paper-raised sm:h-[600px]" />,
+  loading: () => <div className="h-[calc(100dvh-15rem)] min-h-[480px] rounded-2xl border border-sumi/10 bg-paper-raised" />,
 })
 
 const MEDAL = ['#B8860B', '#8A8F98', '#A0522D']
+/** The stage fills most of the screen on its own page. */
+const STAGE_HEIGHT = 'h-[calc(100dvh-15rem)] min-h-[480px] max-h-[820px]'
 
 function Board({ rows, empty }: { rows: PublicScore[]; empty: string }) {
   if (rows.length === 0) return <p className="py-8 text-center text-sm text-muted">{empty}</p>
@@ -70,46 +73,26 @@ function toHighlights(projects: Project[]): Highlight[] {
     }))
 }
 
-export function DojoSection({ projects }: { projects: Project[] }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [near, setNear] = useState(false)
+export function DojoArena({ projects }: { projects: Project[] }) {
   const [top, setTop] = useState<PublicScore[]>([])
   const [today, setToday] = useState<PublicScore[]>([])
   const [tab, setTab] = useState<'today' | 'all'>('today')
   const [state, setState] = useState<'loading' | 'ready' | 'offline'>('loading')
   const [challenge, setChallenge] = useState<number | null>(null)
+  const [ready, setReady] = useState(false)
   const highlights = useMemo(() => toHighlights(projects), [projects])
 
   useEffect(() => {
     const t = window.setTimeout(() => {
-      const beat = Number(new URLSearchParams(window.location.search).get('beat'))
+      const q = new URLSearchParams(window.location.search)
+      const beat = Number(q.get('beat'))
       if (Number.isInteger(beat) && beat > 0 && beat < 100000) setChallenge(beat)
+      setReady(true)
     }, 0)
     return () => window.clearTimeout(t)
   }, [])
 
   useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    if (typeof IntersectionObserver === 'undefined') {
-      const t = window.setTimeout(() => setNear(true), 0)
-      return () => window.clearTimeout(t)
-    }
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setNear(true)
-          io.disconnect()
-        }
-      },
-      { rootMargin: '800px 0px' }
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-
-  useEffect(() => {
-    if (!near) return
     let cancelled = false
     fetch('/api/dojo')
       .then((r) => r.json())
@@ -123,31 +106,39 @@ export function DojoSection({ projects }: { projects: Project[] }) {
     return () => {
       cancelled = true
     }
-  }, [near])
+  }, [])
 
   return (
-    <section id="dojo" className="section-padding">
-      <div className="container max-w-6xl">
+    <section id="dojo" className="dojo-dimension relative z-10 pb-16 pt-24">
+      <div className="container max-w-7xl">
+        <button
+          type="button"
+          onClick={(e) => scrollToId('/dojo', e)}
+          className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-paper/80 px-3 py-1.5 text-sm font-semibold text-muted-foreground backdrop-blur hover:text-vermillion"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back to the Dojo
+        </button>
         <SectionHeader
-          chapter="06 · Dojo"
-          terminalPath="~/dojo"
-          title="The Dojo"
+          chapter="Trial 01 · Bug Slayer"
+          terminalPath="~/dojo/bug-slayer"
+          title="Bug Slayer"
           description="An endless bug hunt that never stops speeding up. Missions, unlockable blades, and a fresh leaderboard every day."
         />
-        <div ref={ref} id="dojo-game" className="grid scroll-mt-20 gap-5 lg:grid-cols-[1fr_19rem]">
-          {near ? (
+        <div id="dojo-game" className="grid gap-5 lg:grid-cols-[1fr_19rem]">
+          {!ready ? (
+            <div className={`rounded-2xl border border-sumi/10 bg-paper-raised ${STAGE_HEIGHT}`} />
+          ) : (
             <BugSlayer
               highlights={highlights}
               today={today}
               challenge={challenge}
+              heightClass={STAGE_HEIGHT}
               onLeaderboard={(t, d) => {
                 setTop(t)
                 setToday(d)
                 setState('ready')
               }}
             />
-          ) : (
-            <div className="h-[560px] rounded-2xl border border-sumi/10 bg-paper-raised sm:h-[600px]" />
           )}
 
           <aside className="rounded-2xl border border-sumi/10 bg-paper-raised p-4">

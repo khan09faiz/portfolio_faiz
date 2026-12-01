@@ -7,6 +7,7 @@ import { StructuredData } from '@/components/seo'
 import { Analytics } from '@vercel/analytics/react'
 import { AnimatedBackground } from '@/components/ui/AnimatedBackground'
 import { BrushCursor } from '@/components/ui/BrushCursor'
+import { PortalTransition } from '@/components/walkthrough/PortalTransition'
 import { InkRipple } from '@/components/ui/InkRipple'
 import { SITE_CONFIG } from '@/lib/constants'
 import { INTRO_SCRIPT } from '@/components/walkthrough/intro-script'
@@ -107,6 +108,7 @@ export default function RootLayout({
           <BrushCursor />
           <InkRipple />
           <Header />
+          <PortalTransition />
         </PublicChrome>
         {children}
         <Analytics />
