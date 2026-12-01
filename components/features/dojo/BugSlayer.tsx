@@ -774,6 +774,16 @@ export function BugSlayer({
                   </p>
                 )}
 
+                {/* The main action sits right under the title so it is never
+                    below the fold — on phones the details below scroll. */}
+                <button
+                  type="button"
+                  onClick={start}
+                  className="press-ink mt-4 inline-flex items-center gap-2 rounded-lg bg-sumi px-7 py-3 text-sm font-semibold text-paper shadow-md transition-colors hover:bg-vermillion"
+                >
+                  <Play className="h-4 w-4" /> Draw your blade
+                </button>
+
                 <div className="mt-4 w-full rounded-xl border border-sumi/10 bg-paper p-3 text-left">
                   <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-sumi">
                     <Target className="h-3.5 w-3.5 text-vermillion" /> This run&apos;s missions · +10 each
@@ -831,14 +841,6 @@ export function BugSlayer({
                   <li className="rounded-full border border-sumi/10 bg-paper px-2 py-0.5">⚡ slow-mo</li>
                   <li className="rounded-full border border-sumi/10 bg-paper px-2 py-0.5">8-chain = FEVER ×2</li>
                 </ul>
-
-                <button
-                  type="button"
-                  onClick={start}
-                  className="press-ink mt-5 inline-flex items-center gap-2 rounded-lg bg-sumi px-6 py-3 text-sm font-semibold text-paper transition-colors hover:bg-vermillion"
-                >
-                  <Play className="h-4 w-4" /> Draw your blade
-                </button>
               </>
             ) : (
               <>
