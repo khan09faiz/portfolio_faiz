@@ -71,7 +71,7 @@ export function PlayLauncher() {
             // The Dojo is its own page: step through the portal and start a
             // run on arrival (?play=1), on the full-screen stage.
             const beat = new URLSearchParams(window.location.search).get('beat')
-            enterPortal(`/dojo?play=1${beat ? `&beat=${encodeURIComponent(beat)}` : ''}`, originOf(e))
+            enterPortal(`/dojo/bug-slayer${beat ? `?beat=${encodeURIComponent(beat)}` : ''}`, originOf(e))
           }}
           className="fixed bottom-5 left-1/2 z-[45] inline-flex items-center gap-2 rounded-full bg-vermillion px-4 py-2.5 text-sm font-bold text-paper shadow-[0_10px_30px_-8px_rgb(var(--vermillion)/0.7)] hover:bg-sumi md:bottom-6"
           style={{ x: '-50%' }}

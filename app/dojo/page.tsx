@@ -1,32 +1,23 @@
 /**
- * /dojo — Bug Slayer on a page of its own.
- *
- * Reached through the portal transition from the home page's Dojo chapter,
- * the floating Play chip, the nav and the command palette. Server component:
- * it only fetches the projects whose facts the game reveals on unlock.
+ * /dojo — the arcade hall. Opens with the ShrineIntro and lists the games
+ * from lib/games.ts; each live game has its own page under /dojo/<slug>.
  */
 
 import type { Metadata } from 'next'
-import { DojoArena } from '@/components/features/dojo/DojoArena'
+import { DojoHub } from '@/components/features/dojo/DojoHub'
 import { SiteFooter } from '@/components/layout/SiteFooter'
-import { getHomeContent } from '@/lib/content'
-
-/** Same ISR window as the home page (DB_CACHE_SECONDS). */
-export const revalidate = 300
 
 export const metadata: Metadata = {
-  title: 'The Dojo — Bug Slayer',
-  description:
-    'An endless bug-slicing game that keeps speeding up. Unlock blades, wear one as your cursor, and climb the daily leaderboard.',
+  title: 'The Dojo',
+  description: "Small hand-built games on Faiz's portfolio. Win blades, wear them as your cursor, top the daily board.",
   alternates: { canonical: '/dojo' },
 }
 
-export default async function DojoPage() {
-  const { projects } = await getHomeContent()
+export default function DojoPage() {
   return (
     <>
       <main className="relative min-h-screen overflow-x-clip">
-        <DojoArena projects={projects} />
+        <DojoHub />
       </main>
       <SiteFooter />
     </>

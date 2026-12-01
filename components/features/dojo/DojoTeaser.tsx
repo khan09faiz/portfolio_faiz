@@ -86,7 +86,7 @@ export function DojoTeaser() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <button
                   type="button"
-                  onClick={(e) => enterPortal('/dojo?play=1', originOf(e))}
+                  onClick={(e) => enterPortal('/dojo/bug-slayer', originOf(e))}
                   className="press-ink inline-flex items-center gap-2 rounded-lg bg-vermillion px-6 py-3 text-sm font-bold text-paper shadow-lg transition-colors hover:bg-paper hover:text-sumi"
                 >
                   <Play className="h-4 w-4" /> Play now

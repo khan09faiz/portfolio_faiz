@@ -33,8 +33,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${baseUrl}/dojo`,
       lastModified: currentDate,
-      changeFrequency: 'daily',
+      changeFrequency: 'weekly',
       priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/dojo/bug-slayer`,
+      lastModified: currentDate,
+      changeFrequency: 'daily',
+      priority: 0.5,
     },
     {
       url: `${baseUrl}/#contact`,

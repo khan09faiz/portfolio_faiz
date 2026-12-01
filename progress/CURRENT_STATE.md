@@ -313,3 +313,24 @@ Contact.
 - Gotcha found: a finished CSS animation with `fill-mode: both` keeps a stacking
   context and trapped the full-screen stage under the header — use `backwards`.
 - Next (proposed): per-chapter "dimension" transitions on the home page.
+
+### 2026-12-01 (later) — Dojo arcade, domain-expansion entrance, chapter scenes (same branch)
+
+- **/dojo is now an arcade hall** (`DojoHub`, games registry `lib/games.ts`):
+  Bug Slayer moved to **/dojo/bug-slayer**; two sealed "coming soon" trials.
+  Adding a game = a page under `app/dojo/<slug>/` + one entry in `GAMES`.
+- **ShrineIntro**: original ~3.5 s "domain expansion" entrance on /dojo (red
+  seam → blood sky + moon → shrine rises → torii → 道場 stamp → zoom through).
+  Skippable (click / Esc / Skip). Server-rendered so a direct visit never flashes
+  the hall. No third-party footage or art is used.
+- **SakuraScene** backdrop on /dojo and the game: samurai under a sakura tree,
+  red sun, falling petals (canvas; off under reduced motion).
+- **Game**: no auto-start any more; Play → full screen; **Exit** on the blade bar
+  (quits a run) and on the end screen next to **Play again**.
+- **ChapterScene** replaces the InkDividers on the home page: each chapter
+  (02–07) opens with a pinned, scroll-driven full-screen title card — kanji in an
+  ensō, chapter name, then a colour flood and a zoom through the kanji.
+- Gotcha: `useReducedMotion` is `true` on the server, so a component that
+  returns early for reduced motion and then calls `useScroll({ target })` binds
+  to a null ref and silently tracks the whole page. Mount the motion version as
+  its own component (see `ChapterScene` → `SceneInMotion`).

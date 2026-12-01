@@ -7,7 +7,7 @@
  * public; the optional role is owner-only (see /api/dojo).
  *
  * `?beat=N` in the URL (from "Challenge a friend") shows a challenge banner;
- * `?play=1` (from "Play now") starts a run on arrival.
+ * Nothing starts by itself: the player presses play (which goes full screen).
  */
 
 'use client'
@@ -79,7 +79,7 @@ export function DojoArena({ projects }: { projects: Project[] }) {
   const [tab, setTab] = useState<'today' | 'all'>('today')
   const [state, setState] = useState<'loading' | 'ready' | 'offline'>('loading')
   const [challenge, setChallenge] = useState<number | null>(null)
-  const [autoStart, setAutoStart] = useState<boolean | null>(null)
+  const [ready, setReady] = useState(false)
   const highlights = useMemo(() => toHighlights(projects), [projects])
 
   useEffect(() => {
@@ -87,13 +87,7 @@ export function DojoArena({ projects }: { projects: Project[] }) {
       const q = new URLSearchParams(window.location.search)
       const beat = Number(q.get('beat'))
       if (Number.isInteger(beat) && beat > 0 && beat < 100000) setChallenge(beat)
-      setAutoStart(q.get('play') === '1')
-      // Drop ?play so a reload does not start another run by itself.
-      if (q.has('play')) {
-        q.delete('play')
-        const rest = q.toString()
-        window.history.replaceState(null, '', `/dojo${rest ? `?${rest}` : ''}`)
-      }
+      setReady(true)
     }, 0)
     return () => window.clearTimeout(t)
   }, [])
@@ -115,30 +109,29 @@ export function DojoArena({ projects }: { projects: Project[] }) {
   }, [])
 
   return (
-    <section id="dojo" className="dojo-dimension pb-16 pt-24">
+    <section id="dojo" className="dojo-dimension relative z-10 pb-16 pt-24">
       <div className="container max-w-7xl">
         <button
           type="button"
-          onClick={(e) => scrollToId('/#dojo', e)}
-          className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-vermillion"
+          onClick={(e) => scrollToId('/dojo', e)}
+          className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-paper/80 px-3 py-1.5 text-sm font-semibold text-muted-foreground backdrop-blur hover:text-vermillion"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to the path
+          <ArrowLeft className="h-4 w-4" /> Back to the Dojo
         </button>
         <SectionHeader
-          chapter="06 · Dojo"
-          terminalPath="~/dojo"
-          title="The Dojo"
+          chapter="Trial 01 · Bug Slayer"
+          terminalPath="~/dojo/bug-slayer"
+          title="Bug Slayer"
           description="An endless bug hunt that never stops speeding up. Missions, unlockable blades, and a fresh leaderboard every day."
         />
         <div id="dojo-game" className="grid gap-5 lg:grid-cols-[1fr_19rem]">
-          {autoStart === null ? (
+          {!ready ? (
             <div className={`rounded-2xl border border-sumi/10 bg-paper-raised ${STAGE_HEIGHT}`} />
           ) : (
             <BugSlayer
               highlights={highlights}
               today={today}
               challenge={challenge}
-              autoStart={autoStart}
               heightClass={STAGE_HEIGHT}
               onLeaderboard={(t, d) => {
                 setTop(t)

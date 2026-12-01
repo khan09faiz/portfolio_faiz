@@ -30,7 +30,8 @@ export function scrollToId(id: string, origin?: { clientX: number; clientY: numb
   const clean = id.replace(/^\/?#?/, '')
   const el = clean ? document.getElementById(clean) : null
   // A home-page section while we are on another page: go home first.
-  if (window.location.pathname !== '/') {
+  // '/#x' always means the home page; a bare 'x' only when it is not here.
+  if (window.location.pathname !== '/' && (id.startsWith('/#') || !el)) {
     enterPortal(clean && clean !== 'prologue' ? `/#${clean}` : '/', originOf(origin))
     return
   }

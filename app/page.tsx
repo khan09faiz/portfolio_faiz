@@ -6,7 +6,8 @@
  * ChapterRail. Content is fetched here on the server and passed down as props;
  * sections stay presentational with respect to content.
  *
- * Between chapters, InkDividers paint themselves as you scroll; a velocity
+ * Between chapters, full-screen ChapterScenes play as you scroll — each
+ * chapter is entered like a new act; a velocity
  * marquee bridges the prologue into the works; Lenis smooths the whole ride and
  * the command palette (Ctrl/⌘K) lets a visitor jump anywhere.
  */
@@ -25,7 +26,7 @@ import { ChapterRail } from '@/components/walkthrough/ChapterRail'
 import { SmoothScroll } from '@/components/walkthrough/SmoothScroll'
 import { CommandPalette } from '@/components/walkthrough/CommandPalette'
 import { VelocityMarquee } from '@/components/walkthrough/VelocityMarquee'
-import { InkDivider } from '@/components/walkthrough/InkDivider'
+import { ChapterScene } from '@/components/walkthrough/ChapterScene'
 import { LanternMode } from '@/components/walkthrough/LanternMode'
 import { SealPassport } from '@/components/walkthrough/SealPassport'
 import { DojoTeaser } from '@/components/features/dojo/DojoTeaser'
@@ -77,17 +78,19 @@ export default async function Home() {
 
         <VelocityMarquee />
 
+        <ChapterScene number="02" kanji="作" title="Works" line="Things I built, and what they changed." tone="--vermillion" />
+
         <Section>
           <ProjectsSection projects={projects} />
         </Section>
 
-        <InkDivider label="03" />
+        <ChapterScene number="03" kanji="技" title="Skills" line="The craft — a constellation of tools, linked by where I used them." tone="--gold" />
 
         <Section>
           <SkillsSection skills={skills} projects={projects} timeline={timeline} />
         </Section>
 
-        <InkDivider label="04" flip />
+        <ChapterScene number="04" kanji="道" title="The Path" line="Where I have trained, and what each stop taught me." tone="--sakura" />
 
         <Section
           ornament={
@@ -97,19 +100,19 @@ export default async function Home() {
           <TimelineSection timeline={timeline} />
         </Section>
 
-        <InkDivider label="05" />
+        <ChapterScene number="05" kanji="書" title="Code" line="The work, as it happens — live from GitHub." tone="--sumi" />
 
         <Section>
           <GitHubSection />
         </Section>
 
-        <InkDivider label="06" flip />
+        <ChapterScene number="06" kanji="闘" title="Dojo" line="A break between chapters. Bring a blade." tone="--vermillion" />
 
         <Section>
           <DojoTeaser />
         </Section>
 
-        <InkDivider label="07" />
+        <ChapterScene number="07" kanji="縁" title="Connect" line="Every good thing starts with a hello." tone="--gold" />
 
         <Section
           ornament={<SectionOrnament motif="crane" position="top-right" size="w-48 lg:w-64" opacity={9} sway />}

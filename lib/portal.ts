@@ -17,7 +17,9 @@ export interface PortalDetail {
 /** Pages that are their own "dimension", with the art shown while entering. */
 export const DIMENSIONS: Record<string, { label: string; kanji: string }> = {
   '/': { label: 'The Path', kanji: '道' },
-  '/dojo': { label: 'The Dojo', kanji: '道場' },
+  // Plain ink: the Dojo's own entrance (ShrineIntro) starts from black.
+  '/dojo': { label: '', kanji: '' },
+  '/dojo/bug-slayer': { label: 'Bug Slayer', kanji: '斬' },
 }
 
 /** Navigate through the portal. Safe to call from anywhere on the client. */

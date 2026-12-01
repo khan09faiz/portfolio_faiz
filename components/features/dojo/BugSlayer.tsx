@@ -28,7 +28,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  ArrowUpRight, Bug, Check, FileText, Flame, Linkedin, Lock, Mail, Maximize2, Minimize2, MousePointer2, Play, RotateCcw, Send,
+  ArrowUpRight, Bug, Check, LogOut, FileText, Flame, Linkedin, Lock, Mail, Maximize2, Minimize2, MousePointer2, Play, RotateCcw, Send,
   Share2, Target, Trophy,
 } from 'lucide-react'
 import type { PublicScore } from '@/lib/dojo'
@@ -248,6 +248,13 @@ export function BugSlayer({
     phase: 'idle' as Phase,
   })
 
+  /** Leave the stage: abandon any run, back to the start screen, out of full screen. */
+  const quit = useCallback(() => {
+    game.current.phase = 'idle'
+    game.current.down = false
+    setPhase('idle')
+    exitFull()
+  }, [exitFull])
   const chooseBlade = useCallback((id: BladeId) => {
     setBlade(id)
     setGameBlade(id)
@@ -763,7 +770,7 @@ export function BugSlayer({
   }
 
   const share = async () => {
-    const url = `${window.location.origin}/dojo?beat=${result.score}`
+    const url = `${window.location.origin}/dojo/bug-slayer?beat=${result.score}`
     const text = `I scored ${result.score} in Bug Slayer on Faiz's portfolio. Beat it:`
     try {
       if (navigator.share) await navigator.share({ title: 'Bug Slayer', text, url })
@@ -988,6 +995,13 @@ export function BugSlayer({
                   >
                     <RotateCcw className="h-4 w-4" /> Play again
                   </button>
+                  <button
+                    type="button"
+                    onClick={quit}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sumi/15 px-4 py-2.5 text-sm font-semibold text-sumi hover:border-vermillion hover:text-vermillion"
+                  >
+                    <LogOut className="h-4 w-4" /> Exit
+                  </button>
                   {submit.state !== 'done' && result.score > 0 && (
                     <button
                       type="button"
@@ -1111,6 +1125,16 @@ export function BugSlayer({
           >
             {full ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </button>
+          {(full || phase !== 'idle') && (
+            <button
+              type="button"
+              onClick={quit}
+              title={phase === 'playing' ? 'Quit this run' : 'Exit'}
+              className="flex h-8 items-center gap-1 rounded-full bg-sumi px-2.5 text-[11px] font-bold text-paper hover:bg-vermillion"
+            >
+              <LogOut className="h-3.5 w-3.5" /> Exit
+            </button>
+          )}
         </div>
       </div>
     </div>
