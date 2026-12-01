@@ -15,6 +15,8 @@ import { getLatestResume } from '@/lib/resume'
 import { pdfResponse } from '@/lib/resume-response'
 
 export const dynamic = 'force-dynamic'
+// Always read the database live — never the 5-minute cache in lib/db/client.ts.
+export const fetchCache = 'force-no-store'
 
 export async function GET(request: Request) {
   const resume = await getLatestResume()

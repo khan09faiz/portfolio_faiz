@@ -34,7 +34,15 @@ import { SITE_CONFIG } from '@/lib/constants'
 import { getHomeContent } from '@/lib/content'
 import { getPublicResumeRoles } from '@/lib/resume'
 import { ResumePicker } from '@/components/walkthrough/ResumePicker'
+import { PlayLauncher } from '@/components/walkthrough/PlayLauncher'
 import type { ReactNode } from 'react'
+
+/**
+ * Static, regenerated in the background at most every 5 minutes (ISR) —
+ * matches DB_CACHE_SECONDS in lib/db/client.ts. Admin edits revalidate "/"
+ * immediately, so this only bounds changes made outside the admin.
+ */
+export const revalidate = 300
 
 function Section({ children, ornament }: { children: ReactNode; ornament?: ReactNode }) {
   return (
@@ -62,6 +70,7 @@ export default async function Home() {
       <LanternMode />
       <SealPassport />
       <ResumePicker roles={resumeRoles} />
+      <PlayLauncher />
 
       <main className="relative min-h-screen overflow-x-clip pt-16">
         <Hero projects={projects} timeline={timeline} skills={skills} />
@@ -97,7 +106,7 @@ export default async function Home() {
         <InkDivider label="06" flip />
 
         <Section>
-          <DojoSection />
+          <DojoSection projects={projects} />
         </Section>
 
         <InkDivider label="07" />

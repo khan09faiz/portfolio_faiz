@@ -248,3 +248,47 @@ Contact.
 - Tested locally against the real DB with a TEMPORARY auth bypass (never
   committed, removed afterwards; only throwaway rows were written and then
   deleted). Strangers still get 307 → sign-in on every /admin route and POST.
+
+## 2026-12-01 — Dojo leaderboard, harder game, constellation reset view (branch feature/dojo-leaderboard)
+
+- Constellation always opens in the reset (overview) view; the guided tour
+  runs only on "Play tour".
+- Bug Slayer: endless, level up every 10 points (faster arcs, more bugs at
+  once, smaller targets, more PROD DB decoys); power-ups ☕ +1 life (max 7),
+  golden bug +5, ⚡ hotfix slow-mo; combos ×2/×3; badges at 25/60/120.
+- Leaderboard: dojo_scores (migration 0003, applied). Public GET /api/dojo
+  returns name/score/level/date only; role is private (admin → Dojo). LinkedIn
+  is NOT collected — a "Connect with Faiz on LinkedIn" button opens the
+  profile (LinkedIn has no API for sending a request on a visitor's behalf).
+- Names moderated server-side: charset/length, no links/emails, `obscenity`
+  on the raw AND squashed form (catches "F u c k", "f.u.c.k", "fuuuck",
+  leetspeak) plus a Hinglish blocklist; short codes (bc/mc/…) only as whole
+  words so "Marc"/"Abc Corp" pass.
+- Anti-cheat: HMAC-signed one-time ticket per run (key derived from
+  AUTH_SECRET), min 4 s / max 30 min, score ≤ 4/s + 15, 8 submissions/hour per
+  hashed IP, unique nonce stops replays.
+- FIXED a real staleness bug: Next cached Neon's HTTP responses in its Data
+  Cache during static builds and reused them across builds (local build showed
+  old skills). DB fetches now carry next.revalidate=300 (tag 'db') and "/" has
+  revalidate=300 — admin edits are still instant via revalidatePath.
+
+## 2026-12-01 (later) — Dojo as an endless runner + retention (same branch)
+
+- No levels: speed ramps continuously (x1.0 → x3.2) with time and score —
+  denser spawns, multi-spawns, smaller bugs, more PROD DB decoys; speed meter
+  and edge speed-lines in the HUD. dojo_scores.level now stores peak speed ×10.
+- Retention: FEVER (8-chain → ×2 for 5 s), 3 random missions per run (+10),
+  persistent unlockable blades (25/60/120/200) that each reveal a project fact,
+  personal-best alert, Today + All-time boards (today resets at UTC midnight),
+  near-miss line, "Challenge a friend" share link (?beat=N → banner + chip).
+- PlayLauncher: floating chip after the first screen; one tap scrolls to
+  #dojo-game and starts a run (window.__dojoPending covers the lazy chunk).
+- End screen = portfolio funnel: project highlight (opens the project),
+  Connect on LinkedIn, Resume picker, Say hi.
+- API: GET returns { top, today }; submit returns rank + todayRank;
+  plausibility widened to 10 pts/s + 60 for fever/missions. Routes that must
+  be live (api/dojo, resume, admin) set fetchCache = 'force-no-store'.
+- Verified: launcher lands with the whole canvas in view and starts a run;
+  challenge banner + chip label; missions/blades render; phone layout (start
+  button moved under the title so it is never below the fold); no x-overflow.
+  NOT verified by eye: fever and high-speed play (needs a human player).

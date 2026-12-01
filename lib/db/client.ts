@@ -25,8 +25,24 @@ import * as schema from './schema'
 
 type Database = ReturnType<typeof createDb>
 
+/**
+ * How long a database response may be reused by Next's Data Cache.
+ *
+ * The Neon HTTP driver talks to Postgres with fetch(), and Next caches fetches
+ * made while statically rendering a page — on Vercel that cache even survives
+ * deployments. Without a limit, a write made outside the admin (a seed script,
+ * a SQL console) could be served stale forever. Admin writes still show up at
+ * once (they call revalidatePath); anything else within this many seconds.
+ */
+export const DB_CACHE_SECONDS = 300
+
 function createDb(connectionString: string) {
-  return drizzle(neon(connectionString), { schema })
+  return drizzle(
+    neon(connectionString, {
+      fetchOptions: { next: { revalidate: DB_CACHE_SECONDS, tags: ['db'] } },
+    }),
+    { schema }
+  )
 }
 
 let cached: Database | null = null

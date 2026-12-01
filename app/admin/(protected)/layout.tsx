@@ -22,7 +22,11 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { auth, signOut } from '@/auth'
-import { LogOut, LayoutDashboard, FolderGit2, GraduationCap, Sparkles, FileText } from 'lucide-react'
+import { LogOut, LayoutDashboard, FolderGit2, GraduationCap, Sparkles, FileText, Swords } from 'lucide-react'
+
+// The admin must always see the live database, never the public 5-minute cache.
+export const dynamic = 'force-dynamic'
+export const fetchCache = 'force-no-store'
 
 export const metadata = {
   title: { default: 'Admin', template: '%s · Admin' },
@@ -35,6 +39,7 @@ const NAV = [
   { href: '/admin/projects', label: 'Projects', icon: FolderGit2 },
   { href: '/admin/timeline', label: 'Experience', icon: GraduationCap },
   { href: '/admin/skills', label: 'Skills', icon: Sparkles },
+  { href: '/admin/dojo', label: 'Dojo', icon: Swords },
 ]
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
