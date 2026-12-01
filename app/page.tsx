@@ -28,7 +28,7 @@ import { VelocityMarquee } from '@/components/walkthrough/VelocityMarquee'
 import { InkDivider } from '@/components/walkthrough/InkDivider'
 import { LanternMode } from '@/components/walkthrough/LanternMode'
 import { SealPassport } from '@/components/walkthrough/SealPassport'
-import { DojoSection } from '@/components/features/dojo/DojoSection'
+import { DojoTeaser } from '@/components/features/dojo/DojoTeaser'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SITE_CONFIG } from '@/lib/constants'
 import { getHomeContent } from '@/lib/content'
@@ -106,7 +106,7 @@ export default async function Home() {
         <InkDivider label="06" flip />
 
         <Section>
-          <DojoSection projects={projects} />
+          <DojoTeaser />
         </Section>
 
         <InkDivider label="07" />

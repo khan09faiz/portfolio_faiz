@@ -966,3 +966,49 @@ html[data-intro='seen'] .hero-letter {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* ---------------------------------------------------------------- Dojo stage
+   In real full screen only the stage is drawn, so the brush cursor (which
+   lives outside it) disappears. Give the native pointer back inside the stage
+   there; outside full screen the brush/blade cursor still does the job. */
+.dojo-stage:fullscreen {
+  cursor: auto;
+}
+.dojo-stage:fullscreen button:not(:disabled) {
+  cursor: pointer;
+}
+.dojo-stage:fullscreen canvas.cursor-crosshair {
+  cursor: crosshair;
+}
+
+/* ---------------------------------------------------------------- portal
+   The destination's name grows out of the ink as the portal opens. */
+.portal-kanji {
+  animation: portal-kanji 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.portal-label {
+  animation: portal-label 0.9s 0.15s ease-out both;
+}
+@keyframes portal-kanji {
+  from { opacity: 0; transform: scale(0.6) rotate(-6deg); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes portal-label {
+  from { opacity: 0; letter-spacing: 1.2em; }
+  to { opacity: 1; }
+}
+
+/* A page entered through the portal settles in from slightly "deeper". */
+.dojo-dimension {
+  /* `backwards`, not `both`: a finished animation that kept holding its end
+     state would keep a stacking context on the section, trapping the
+     full-screen stage under the site header. */
+  animation: dimension-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+@keyframes dimension-in {
+  from { opacity: 0; transform: scale(0.97); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-kanji, .portal-label, .dojo-dimension { animation: none; }
+}

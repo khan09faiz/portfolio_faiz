@@ -15,13 +15,18 @@
  *     native cursor
  *   - the brush swells and turns vermillion over interactive targets, to give
  *     back the affordance the native pointer would have provided
+ *
+ * BLADES — a visitor who has unlocked a blade in the Dojo can wear it as the
+ * cursor ("Use as cursor"). The brush is then drawn as that katana and the
+ * trail takes the blade's colour. Stored per browser (lib/blades.ts).
  */
 
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from '@/lib/hooks/useReducedMotion'
 import { useMediaQuery } from '@/lib/hooks/useMediaQuery'
+import { BLADE_EVENT, CURSOR_KEY, readCursorBlade, type Blade } from '@/lib/blades'
 
 interface TrailPoint {
   x: number
@@ -39,8 +44,31 @@ export function BrushCursor() {
   const hasFinePointer = useMediaQuery('(pointer: fine)', false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const brushRef = useRef<HTMLDivElement>(null)
+  const [blade, setBlade] = useState<Blade | null>(null)
+  const bladeRef = useRef<Blade | null>(null)
 
   const enabled = hasFinePointer && !prefersReducedMotion
+
+  // The worn blade: read after mount (localStorage), then follow changes from
+  // the Dojo in this tab (BLADE_EVENT) and in other tabs ('storage').
+  useEffect(() => {
+    const sync = () => {
+      const b = readCursorBlade()
+      bladeRef.current = b
+      setBlade(b)
+    }
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === null || e.key === CURSOR_KEY) sync()
+    }
+    const t = window.setTimeout(sync, 0)
+    window.addEventListener(BLADE_EVENT, sync)
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener(BLADE_EVENT, sync)
+      window.removeEventListener('storage', onStorage)
+    }
+  }, [])
 
   useEffect(() => {
     if (!enabled) return
@@ -126,7 +154,8 @@ export function BrushCursor() {
       }
       if (points.length < 2) return
 
-      const [r, g, b] = over ? vermillion : sumi
+      const worn = bladeRef.current
+      const [r, g, b] = worn ? (worn.color as readonly number[]) : over ? vermillion : sumi
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
 
@@ -144,7 +173,7 @@ export function BrushCursor() {
           const ox = (nx / len) * off
           const oy = (ny / len) * off
           ctx.beginPath()
-          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${c.life * 0.34 * t})`
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${c.life * (worn ? 0.5 : 0.34) * t})`
           ctx.lineWidth = c.width * (1 - Math.abs(off) * 0.12)
           ctx.moveTo(a.x + ox, a.y + oy)
           ctx.lineTo(c.x + ox, c.y + oy)
@@ -171,31 +200,32 @@ export function BrushCursor() {
 
   return (
     <>
-      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[60]" />
+      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[95]" />
       <div
         ref={brushRef}
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[61] will-change-transform"
+        className="pointer-events-none fixed left-0 top-0 z-[96] will-change-transform"
         style={{ transform: 'translate3d(-100px, -100px, 0)' }}
       >
-        {/* Brush, drawn tip-first at the origin so it pivots on the point that
-            actually touches the paper. */}
-        <svg width="42" height="42" viewBox="0 0 42 42" style={{ marginLeft: -4, marginTop: -4 }}>
-          {/* bristles */}
-          <path
-            d="M 4 4 C 9 7 12 10 15 15 C 12 17 9 18 6 17 C 5 12 4 8 4 4 Z"
-            fill="rgb(var(--sumi))"
-          />
-          {/* ferrule */}
-          <path d="M 13 13 L 20 20 L 24 16 L 17 9 Z" fill="rgb(var(--vermillion))" />
-          {/* handle */}
-          <path
-            d="M 18 8 L 36 26 C 38 28 38 31 36 33 C 34 35 31 35 29 33 L 11 15 Z"
-            fill="rgb(var(--sumi))"
-            opacity="0.85"
-          />
-          <path d="M 30 20 L 36 26 C 38 28 38 31 36 33 L 27 24 Z" fill="rgb(var(--gold))" opacity="0.7" />
-        </svg>
+        {blade ? (
+          /* Katana, tip-first at the origin like the brush, in the worn
+             blade's colour. Single-line path data (see CLAUDE.md). */
+          <svg width="44" height="44" viewBox="0 0 44 44" style={{ marginLeft: -3, marginTop: -3 }}>
+            <path d="M 3 3 C 9 6 17 13 25 21 L 22 24 C 14 16 7 9 3 3 Z" fill={`rgb(${blade.color.join(',')})`} />
+            <path d="M 3 3 C 9 6 17 13 25 21 L 24 22 C 16 14 8 7 3 3 Z" fill="#FDFCFA" opacity="0.55" />
+            <path d="M 20 27 L 27 20 L 29 22 L 22 29 Z" fill="rgb(var(--gold))" />
+            <path d="M 25 26 L 26 25 L 39 38 C 40 39 39 40 38 39 Z" fill="rgb(var(--sumi))" stroke="rgb(var(--sumi))" strokeWidth="3" strokeLinecap="round" />
+          </svg>
+        ) : (
+          /* Brush, drawn tip-first at the origin so it pivots on the point
+             that actually touches the paper. */
+          <svg width="42" height="42" viewBox="0 0 42 42" style={{ marginLeft: -4, marginTop: -4 }}>
+            <path d="M 4 4 C 9 7 12 10 15 15 C 12 17 9 18 6 17 C 5 12 4 8 4 4 Z" fill="rgb(var(--sumi))" />
+            <path d="M 13 13 L 20 20 L 24 16 L 17 9 Z" fill="rgb(var(--vermillion))" />
+            <path d="M 18 8 L 36 26 C 38 28 38 31 36 33 C 34 35 31 35 29 33 L 11 15 Z" fill="rgb(var(--sumi))" opacity="0.85" />
+            <path d="M 30 20 L 36 26 C 38 28 38 31 36 33 L 27 24 Z" fill="rgb(var(--gold))" opacity="0.7" />
+          </svg>
+        )}
       </div>
     </>
   )

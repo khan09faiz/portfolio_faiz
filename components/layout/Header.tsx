@@ -74,10 +74,11 @@ export function Header() {
     }
   }, [isMobileMenuOpen])
 
-  const scrollToSection = (href: string) => {
+  const scrollToSection = (href: string, e?: React.MouseEvent) => {
     setIsMobileMenuOpen(false)
-    // '/' and '' resolve to the top; '/#x' and '#x' to section x.
-    scrollToId(href === '/' ? 'prologue' : href)
+    // '/' and '' resolve to the top; '/#x' and '#x' to section x; '/dojo'
+    // is a page of its own, entered through the portal.
+    scrollToId(href === '/' ? 'prologue' : href, e)
   }
 
   return (
@@ -135,7 +136,7 @@ export function Header() {
                     href={item.href}
                     onClick={(e) => {
                       e.preventDefault()
-                      scrollToSection(item.href)
+                      scrollToSection(item.href, e)
                     }}
                     className={`hover-brush relative px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
                       isActive
@@ -242,7 +243,7 @@ export function Header() {
                           href={item.href}
                           onClick={(e) => {
                             e.preventDefault()
-                            scrollToSection(item.href)
+                            scrollToSection(item.href, e)
                           }}
                           className={`block px-4 py-3 rounded-lg text-base font-medium transition-all ${
                             isActive

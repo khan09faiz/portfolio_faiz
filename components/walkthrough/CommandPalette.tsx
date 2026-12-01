@@ -103,7 +103,7 @@ export function CommandPalette({ projects }: { projects: Project[] }) {
         label: 'Play Bug Slayer',
         hint: '06',
         icon: <Swords className="h-4 w-4" />,
-        run: () => scrollToId('dojo'),
+        run: () => scrollToId('/dojo'),
       },
       {
         id: 'resume',

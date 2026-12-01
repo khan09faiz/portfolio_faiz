@@ -292,3 +292,24 @@ Contact.
   challenge banner + chip label; missions/blades render; phone layout (start
   button moved under the title so it is never below the fold); no x-overflow.
   NOT verified by eye: fever and high-speed play (needs a human player).
+
+## 2026-12-01 — Dojo as its own page, full-screen play, wearable blades (branch feat/dojo-page-blades)
+
+- **/dojo route** (`app/dojo/page.tsx`, `DojoArena`): the game and leaderboards
+  moved off the home page. Chapter 06 on the home page is now `DojoTeaser`
+  (today's top 3, your best + blade, "Play now" / "Enter the Dojo").
+  `?play=1` starts a run on arrival; `?beat=N` challenge links now point at /dojo.
+- **Full screen**: pressing play takes the stage full screen (Fullscreen API,
+  falling back to a fixed full-viewport stage, e.g. iPhone). Esc / minimise exits.
+- **Blade bar** always on the stage: switch blades mid-run, locked blades show
+  their unlock score, "Equip" / "Use as site cursor" on every unlock card.
+- **Blade as cursor**: `lib/blades.ts` stores the choice (localStorage,
+  `faiz-cursor-blade`); `BrushCursor` draws that katana in the blade's colour.
+  Only for fine pointers without reduced motion, like the brush.
+- **Portal transition** (`PortalTransition`, `lib/portal.ts`): page changes are
+  an ink disc spreading from the click with the destination's kanji, then
+  draining away. `scrollToId` is now route-aware ('/dojo', or a home section
+  while on another page, goes through the portal). Nav "Dojo" → /dojo.
+- Gotcha found: a finished CSS animation with `fill-mode: both` keeps a stacking
+  context and trapped the full-screen stage under the header — use `backwards`.
+- Next (proposed): per-chapter "dimension" transitions on the home page.
